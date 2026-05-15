@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel to Word 原始记录工具</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/docx@7.8.2/build/index.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.06);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --success: #48bb78;
+            --warning: #ed8936;
+            --error: #fc8181;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'Rajdhani', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(118, 75, 162, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(240, 147, 251, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Orbitron', 'Rajdhani', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .tab-btn {
+            padding: 12px 30px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 5px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 50px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .upload-zone:hover::before,
+        .upload-zone.dragover::before {
+            left: 100%;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-zone.has-file {
+            border-color: var(--success);
+            background: rgba(72, 187, 120, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(72, 187, 120, 0.1);
+            border-radius: 10px;
+            color: var(--success);
+        }
+
+        .data-preview {
+            max-height: 400px;
+            overflow: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .data-preview table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .data-preview th,
+        .data-preview td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        .data-preview th {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--text-primary);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .data-preview tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .field-mapping {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .mapping-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(102, 126, 234, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .mapping-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: var(--primary);
+        }
+
+        .mapping-item .excel-field {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .mapping-item .arrow {
+            color: var(--text-muted);
+            margin: 0 10px;
+        }
+
+        .mapping-item .word-field {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .control-group input[type="number"] {
+            width: 80px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .control-group input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn {
+            padding: 14px 35px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-container {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .status-message {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .status-message.success {
+            display: block;
+            background: rgba(72, 187, 120, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .status-message.error {
+            display: block;
+            background: rgba(252, 129, 129, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        .date-picker {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .date-picker select {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            cursor: pointer;
+            min-width: 100px;
+        }
+
+        .date-picker select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .date-picker .date-separator {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: rgba(102, 126, 234, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group {
+                justify-content: space-between;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .spinner-active {
+            display: inline-block;
+        }
+
+        .library-warning {
+            background: rgba(237, 137, 54, 0.1);
+            border: 1px solid var(--warning);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: var(--warning);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Excel to Word</h1>
+            <p class="subtitle">计量证书数据导入工具 - 网页版</p>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="home">Excel导出Word原始记录</button>
+                <button class="tab-btn" data-tab="history">历年证书改最新</button>
+            </div>
+        </header>
+
+        <main>
+            <div id="home" class="tab-content active">
+                <div class="card">
+                    <h2 class="card-title">上传Excel文件</h2>
+                    <div class="upload-zone" id="excelDropZone">
+                        <span class="upload-icon">📊</span>
+                        <p class="upload-text">拖拽Excel文件到此处或点击选择</p>
+                        <p class="upload-hint">支持 .xls 和 .xlsx 格式</p>
+                        <input type="file" class="file-input" id="excelFileInput" accept=".xls,.xlsx">
+                        <div class="file-info" id="excelFileInfo" style="display: none;">
+                            <span>✅</span>
+                            <span id="excelFileName"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="previewCard" style="display: none;">
+                    <h2 class="card-title">数据预览</h2>
+                    <div class="stats" id="statsContainer">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalRecords">0</div>
+                            <div class="stat-label">总记录数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalColumns">0</div>
+                            <div class="stat-label">字段数量</div>
+                        </div>
+                    </div>
+                    <div class="data-preview" id="dataPreview"></div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">字段映射关系</h2>
+                    <div class="field-mapping" id="fieldMapping">
+                        <div class="mapping-item">
+                            <span class="excel-field">证书单位</span>
+                            <span class="arrow">→</span>
+                            <span class="word-field">客户名称</span>
+                        </div>
+                        <div class="mapping-item">
+                            <span class="excel-field">证书单位地址</span>
+                            <span class="arrow">→</span>
+                            <span class="word-field">联络信息</span>
+                        </div>
+                        <div class="mapping-item">
+                            <span class="excel-field">样品名称</span>
+                            <span class="arrow">→</span>
+                            <span class="word-field">器具名称</span>
+                        </div>
+                        <div class="mapping-item">
+                            <span class="excel-field">型号规格</span>
+                            <span class="arrow">→</span>
+                            <span class="word-field">型号/规格</span>
+                        </div>
+                        <div class="mapping-item">
+                            <span class="excel-field">出厂编号</span>
+                            <span class="arrow">→</span>
+                            <span class="word-field">出厂编号</span>
+                        </div>
+                        <div class="mapping-item">
+                            <span class="excel-field">制作厂名</span>
+                            <span class="arrow">→</span>
+                            <span class="word-field">制造单位</span>
+                        </div>
+                        <div class="mapping-item">
+                            <span class="excel-field">检验地点</span>
+                            <span class="arrow">→</span>
+                            <span class="word-field">地点 <small style="color: var(--text-muted);">(去除_永嘉路)</small></span>
+                        </div>
+                        <div class="mapping-item">
+                            <span class="excel-field">检测日期</span>
+                            <span class="arrow">→</span>
+                            <span class="word-field">校准/检定日期 <small style="color: var(--text-muted);">(YYYY年MM月DD日)</small></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">生成设置</h2>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="startRow">开始行:</label>
+                            <input type="number" id="startRow" value="1" min="1">
+                        </div>
+                        <div class="control-group">
+                            <label for="endRow">结束行:</label>
+                            <input type="number" id="endRow" value="" placeholder="全部">
+                        </div>
+                    </div>
+                    <div style="margin-top: 25px;">
+                        <button class="btn btn-primary" id="generateBtn" disabled>
+                            <span class="loading-spinner" id="spinner"></span>
+                            <span id="btnText">生成Word文档</span>
+                        </button>
+                    </div>
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                        </div>
+                        <p class="progress-text" id="progressText">准备中...</p>
+                    </div>
+                    <div class="status-message" id="statusMessage"></div>
+                </div>
+            </div>
+
+            <div id="history" class="tab-content">
+                <div class="card">
+                    <h2 class="card-title">历年证书更新设置</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                        功能说明：批量更新历年证书文件夹中的检测日期，并匹配最新模板生成新文档。
+                    </p>
+
+                    <div style="margin-bottom: 25px;">
+                        <label style="display: block; margin-bottom: 10px; color: var(--text-secondary);">新检测日期:</label>
+                        <div class="date-picker">
+                            <select id="newYear"></select>
+                            <span class="date-separator">年</span>
+                            <select id="newMonth"></select>
+                            <span class="date-separator">月</span>
+                            <select id="newDay"></select>
+                            <span class="date-separator">日</span>
+                        </div>
+                    </div>
+
+                    <div class="controls" style="margin-top: 20px;">
+                        <button class="btn btn-primary" id="processHistoryBtn">
+                            <span class="loading-spinner" id="historySpinner"></span>
+                            <span id="historyBtnText">处理历年证书</span>
+                        </button>
+                    </div>
+
+                    <div class="progress-container" id="historyProgressContainer">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="historyProgressFill" style="width: 0%;"></div>
+                        </div>
+                        <p class="progress-text" id="historyProgressText">准备中...</p>
+                    </div>
+                    <div class="status-message" id="historyStatusMessage"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>纯前端实现，数据全程在本地处理，保护隐私安全</p>
+            <p style="margin-top: 10px;">可部署至 GitHub Pages 免费托管</p>
+        </footer>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载完成，开始初始化');
+
+            const docxLib = window.docx;
+            const XLSXLib = window.XLSX;
+            const JSZipLib = window.JSZip;
+            const FileSaverLib = window.saveAs;
+
+            const checkLibrary = (lib, name) => {
+                if (!lib) {
+                    console.error(name + ' 库未加载');
+                    document.body.innerHTML = '<div class="library-warning">错误：' + name + ' 库加载失败，请检查网络连接后刷新页面</div>';
+                    return false;
+                }
+                return true;
+            };
+
+            if (!checkLibrary(docxLib, 'docx')) return;
+            if (!checkLibrary(XLSXLib, 'XLSX')) return;
+            if (!checkLibrary(JSZipLib, 'JSZip')) return;
+            if (!checkLibrary(FileSaverLib, 'FileSaver')) return;
+
+            const { Document, Paragraph, TextRun, Packer, AlignmentType } = docxLib;
+
+            const FIELD_MAPPING = {
+                '证书单位': '客户名称',
+                '证书单位地址': '联络信息',
+                '样品名称': '器具名称',
+                '型号规格': '型号/规格',
+                '出厂编号': '出厂编号',
+                '制作厂名': '制造单位',
+                '检验地点': '地点',
+                '检测日期': '校准/检定日期'
+            };
+
+            let excelData = [];
+            let excelHeaders = [];
+
+            function initDatePicker() {
+                const now = new Date();
+                const yearSelect = document.getElementById('newYear');
+                const monthSelect = document.getElementById('newMonth');
+                const daySelect = document.getElementById('newDay');
+
+                for (let y = now.getFullYear() - 5; y <= now.getFullYear() + 1; y++) {
+                    const option = document.createElement('option');
+                    option.value = y;
+                    option.textContent = y;
+                    if (y === now.getFullYear()) option.selected = true;
+                    yearSelect.appendChild(option);
+                }
+
+                for (let m = 1; m <= 12; m++) {
+                    const option = document.createElement('option');
+                    option.value = m;
+                    option.textContent = m.toString().padStart(2, '0');
+                    if (m === now.getMonth() + 1) option.selected = true;
+                    monthSelect.appendChild(option);
+                }
+
+                updateDays();
+                yearSelect.addEventListener('change', updateDays);
+                monthSelect.addEventListener('change', updateDays);
+            }
+
+            function updateDays() {
+                const year = parseInt(document.getElementById('newYear').value);
+                const month = parseInt(document.getElementById('newMonth').value);
+                const daySelect = document.getElementById('newDay');
+                daySelect.innerHTML = '';
+
+                const daysInMonth = new Date(year, month, 0).getDate();
+                const now = new Date();
+                const currentDay = now.getDate();
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const option = document.createElement('option');
+                    option.value = d;
+                    option.textContent = d.toString().padStart(2, '0');
+                    if (d === currentDay && month === now.getMonth() + 1 && year === now.getFullYear()) {
+                        option.selected = true;
+                    }
+                    daySelect.appendChild(option);
+                }
+            }
+
+            function initTabs() {
+                const tabs = document.querySelectorAll('.tab-btn');
+                const contents = document.querySelectorAll('.tab-content');
+
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        tabs.forEach(t => t.classList.remove('active'));
+                        contents.forEach(c => c.classList.remove('active'));
+
+                        tab.classList.add('active');
+                        document.getElementById(tab.dataset.tab).classList.add('active');
+                    });
+                });
+            }
+
+            function initUploadZone() {
+                const dropZone = document.getElementById('excelDropZone');
+                const fileInput = document.getElementById('excelFileInput');
+
+                dropZone.addEventListener('click', () => fileInput.click());
+
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('dragover');
+                });
+
+                dropZone.addEventListener('dragleave', () => {
+                    dropZone.classList.remove('dragover');
+                });
+
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        handleExcelFile(files[0]);
+                    }
+                });
+
+                fileInput.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        handleExcelFile(e.target.files[0]);
+                    }
+                });
+            }
+
+            function handleExcelFile(file) {
+                const extension = file.name.split('.').pop().toLowerCase();
+                if (!['xls', 'xlsx'].includes(extension)) {
+                    showStatus('请上传 Excel 文件 (.xls 或 .xlsx)', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSXLib.read(data, { type: 'array', cellDates: true });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const jsonData = XLSXLib.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                        if (jsonData.length === 0) {
+                            showStatus('Excel 文件中没有数据', 'error');
+                            return;
+                        }
+
+                        excelData = jsonData;
+                        excelHeaders = Object.keys(jsonData[0] || {});
+
+                        document.getElementById('excelFileName').textContent = file.name;
+                        document.getElementById('excelFileInfo').style.display = 'flex';
+                        document.getElementById('excelDropZone').classList.add('has-file');
+
+                        document.getElementById('totalRecords').textContent = excelData.length;
+                        document.getElementById('totalColumns').textContent = excelHeaders.length;
+
+                        renderDataPreview();
+                        document.getElementById('previewCard').style.display = 'block';
+                        document.getElementById('generateBtn').disabled = false;
+
+                        const endRowInput = document.getElementById('endRow');
+                        endRowInput.value = excelData.length;
+                        endRowInput.max = excelData.length;
+
+                        showStatus('Excel 文件读取成功！', 'success');
+                    } catch (error) {
+                        console.error(error);
+                        showStatus('读取 Excel 文件失败：' + error.message, 'error');
+                    }
+                };
+
+                reader.onerror = () => {
+                    showStatus('文件读取失败', 'error');
+                };
+
+                reader.readAsArrayBuffer(file);
+            }
+
+            function renderDataPreview() {
+                const preview = document.getElementById('dataPreview');
+                let html = '<table><thead><tr>';
+                excelHeaders.forEach(header => {
+                    html += '<th>' + escapeHtml(header) + '</th>';
+                });
+                html += '</tr></thead><tbody>';
+
+                const displayRows = Math.min(excelData.length, 100);
+                for (let i = 0; i < displayRows; i++) {
+                    html += '<tr>';
+                    excelHeaders.forEach(header => {
+                        let value = excelData[i][header] || '';
+                        if (value instanceof Date) {
+                            value = formatDate(value);
+                        }
+                        html += '<td title="' + escapeHtml(String(value)) + '">' + escapeHtml(String(value)) + '</td>';
+                    });
+                    html += '</tr>';
+                }
+
+                if (excelData.length > 100) {
+                    html += '<tr><td colspan="' + excelHeaders.length + '" style="text-align: center; color: var(--text-muted);">... 还有 ' + (excelData.length - 100) + ' 条记录未显示</td></tr>';
+                }
+
+                html += '</tbody></table>';
+                preview.innerHTML = html;
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function formatDate(date) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return year + '年' + month + '月' + day + '日';
+            }
+
+            function processValue(field, value) {
+                if (value === undefined || value === null || value === '') {
+                    return '';
+                }
+
+                let result = String(value);
+
+                if (field === '检验地点' && result.includes('_永嘉路')) {
+                    result = result.replace('_永嘉路', '');
+                }
+
+                if (field === '检测日期') {
+                    if (value instanceof Date) {
+                        result = formatDate(value);
+                    } else if (typeof value === 'number') {
+                        const date = new Date((value - 25569) * 86400 * 1000);
+                        result = formatDate(date);
+                    } else if (typeof value === 'string') {
+                        const parsed = new Date(value);
+                        if (!isNaN(parsed.getTime())) {
+                            result = formatDate(parsed);
+                        }
+                    }
+                }
+
+                return result;
+            }
+
+            async function generateDocuments() {
+                const startRow = parseInt(document.getElementById('startRow').value) || 1;
+                const endRow = parseInt(document.getElementById('endRow').value) || excelData.length;
+
+                if (startRow < 1 || startRow > excelData.length) {
+                    showStatus('开始行无效', 'error');
+                    return;
+                }
+
+                if (endRow < startRow || endRow > excelData.length) {
+                    showStatus('结束行无效', 'error');
+                    return;
+                }
+
+                const btn = document.getElementById('generateBtn');
+                const spinner = document.getElementById('spinner');
+                const btnText = document.getElementById('btnText');
+                const progressContainer = document.getElementById('progressContainer');
+                const progressFill = document.getElementById('progressFill');
+                const progressText = document.getElementById('progressText');
+
+                btn.disabled = true;
+                spinner.classList.add('spinner-active');
+                btnText.textContent = '生成中...';
+                progressContainer.classList.add('active');
+
+                const zip = new JSZipLib();
+                const recordsToProcess = endRow - startRow + 1;
+
+                try {
+                    for (let i = startRow - 1; i < endRow; i++) {
+                        const progress = Math.round(((i - startRow + 2) / recordsToProcess) * 100);
+                        progressFill.style.width = progress + '%';
+                        progressText.textContent = '正在处理第 ' + (i - startRow + 2) + ' / ' + recordsToProcess + ' 条记录 (' + progress + '%)';
+
+                        const record = excelData[i];
+                        const doc = createWordDocument(record, i + 1);
+                        const blob = await Packer.toBlob(doc);
+
+                        let sampleName = record['样品名称'] || record['样品名称'.trim()] || '记录' + (i + 1);
+                        sampleName = String(sampleName).replace(/[<>:"/\\|?*]/g, '').trim() || '记录' + (i + 1);
+                        const serialNum = String(i + 1).padStart(2, '0');
+                        const fileName = serialNum + '_' + sampleName + '_原始记录.docx';
+
+                        zip.file(fileName, blob);
+
+                        await new Promise(resolve => setTimeout(resolve, 50));
+                    }
+
+                    progressFill.style.width = '100%';
+                    progressText.textContent = '正在打包文件...';
+
+                    const zipBlob = await zip.generateAsync({ type: 'blob' });
+                    FileSaverLib(zipBlob, '批量导出_' + new Date().toISOString().slice(0, 10) + '.zip');
+
+                    showStatus('成功生成 ' + recordsToProcess + ' 个 Word 文档！', 'success');
+                } catch (error) {
+                    console.error(error);
+                    showStatus('生成失败：' + error.message, 'error');
+                } finally {
+                    btn.disabled = false;
+                    spinner.classList.remove('spinner-active');
+                    btnText.textContent = '生成Word文档';
+                    progressContainer.classList.remove('active');
+                    progressFill.style.width = '0%';
+                }
+            }
+
+            function createWordDocument(record, index) {
+                const children = [
+                    new Paragraph({
+                        children: [
+                            new TextRun({
+                                text: '计量证书原始记录',
+                                bold: true,
+                                size: 36,
+                                font: '黑体'
+                            })
+                        ],
+                        alignment: AlignmentType.CENTER,
+                        spacing: { after: 400 }
+                    })
+                ];
+
+                Object.keys(FIELD_MAPPING).forEach(excelField => {
+                    const wordField = FIELD_MAPPING[excelField];
+                    const value = record[excelField] || record[excelField.trim()] || '';
+                    const processedValue = processValue(excelField, value);
+
+                    children.push(
+                        new Paragraph({
+                            children: [
+                                new TextRun({
+                                    text: wordField + '：',
+                                    bold: true,
+                                    size: 24,
+                                    font: '宋体'
+                                }),
+                                new TextRun({
+                                    text: processedValue,
+                                    size: 24,
+                                    font: '宋体'
+                                })
+                            ],
+                            spacing: { after: 200 }
+                        })
+                    );
+                });
+
+                const doc = new Document({
+                    sections: [{
+                        properties: {},
+                        children: children
+                    }]
+                });
+
+                return doc;
+            }
+
+            function showStatus(message, type) {
+                const statusEl = document.getElementById('statusMessage');
+                statusEl.textContent = message;
+                statusEl.className = 'status-message ' + type;
+
+                setTimeout(() => {
+                    statusEl.className = 'status-message';
+                }, 5000);
+            }
+
+            function initGenerateButton() {
+                const btn = document.getElementById('generateBtn');
+                btn.addEventListener('click', generateDocuments);
+            }
+
+            initDatePicker();
+            initTabs();
+            initUploadZone();
+            initGenerateButton();
+
+            console.log('所有功能初始化完成');
+        });
+    </script>
+</body>
+</html>
