@@ -18,11 +18,7 @@
             --success-color: #4CAF50;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Microsoft YaHei', 'Noto Sans SC', Arial, sans-serif;
@@ -31,334 +27,95 @@
             min-height: 100vh;
         }
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-        }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
 
-        h1 {
-            text-align: center;
-            color: var(--text-primary);
-            font-size: 1.4rem;
-            margin-bottom: 20px;
-        }
+        h1 { text-align: center; color: var(--text-primary); font-size: 1.4rem; margin-bottom: 20px; }
 
-        .tabs {
-            display: flex;
-            gap: 0;
-            border-bottom: 2px solid var(--border-color);
-            margin-bottom: 20px;
-        }
+        .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; }
 
         .tab-btn {
-            padding: 10px 20px;
-            background: #e0e0e0;
-            border: 1px solid var(--border-color);
-            border-bottom: none;
-            color: var(--text-secondary);
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            border-radius: 5px 5px 0 0;
-            margin-right: 2px;
+            padding: 10px 20px; background: #e0e0e0; border: 1px solid var(--border-color);
+            border-bottom: none; color: var(--text-secondary); font-size: 1rem; cursor: pointer;
+            transition: all 0.3s; border-radius: 5px 5px 0 0; margin-right: 2px;
         }
 
         .tab-btn.active {
-            background: var(--card-bg);
-            color: var(--text-primary);
-            font-weight: bold;
-            border-bottom: 2px solid var(--card-bg);
-            margin-bottom: -2px;
+            background: var(--card-bg); color: var(--text-primary); font-weight: bold;
+            border-bottom: 2px solid var(--card-bg); margin-bottom: -2px;
         }
 
-        .tab-content {
-            display: none;
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 5px;
-            border: 1px solid var(--border-color);
-        }
+        .tab-content { display: none; background: var(--card-bg); padding: 30px; border-radius: 5px; border: 1px solid var(--border-color); }
+        .tab-content.active { display: block; }
 
-        .tab-content.active {
-            display: block;
-        }
+        .form-row { display: grid; grid-template-columns: 80px 1fr 80px; gap: 10px; align-items: center; margin-bottom: 15px; }
+        .form-label { font-size: 1rem; color: var(--text-primary); text-align: right; font-weight: 500; }
+        .form-input { padding: 8px 12px; border: 2px groove var(--border-color); font-size: 1rem; background: #ffffff; }
+        .form-input:disabled { background: #e0e0e0; }
 
-        .form-row {
-            display: grid;
-            grid-template-columns: 80px 1fr 80px;
-            gap: 10px;
-            align-items: center;
-            margin-bottom: 15px;
-        }
+        .btn { padding: 5px 15px; font-size: 0.9rem; border: 1px outset #cccccc; cursor: pointer; color: #ffffff; font-weight: bold; }
+        .btn-primary { background: var(--primary-color); }
+        .btn-secondary { background: var(--secondary-color); }
+        .btn-warning { background: var(--warning-color); }
+        .btn:hover { opacity: 0.9; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        .form-label {
-            font-size: 1rem;
-            color: var(--text-primary);
-            text-align: right;
-            font-weight: 500;
-        }
+        .radio-group { display: flex; gap: 20px; padding-left: 10px; }
+        .radio-item { display: flex; align-items: center; gap: 5px; }
+        .radio-item input[type="radio"] { cursor: pointer; }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; padding-left: 10px; }
+        .checkbox-group input[type="checkbox"] { cursor: pointer; width: 16px; height: 16px; }
 
-        .form-input {
-            padding: 8px 12px;
-            border: 2px groove var(--border-color);
-            font-size: 1rem;
-            background: #ffffff;
-        }
+        .date-picker { display: flex; align-items: center; gap: 5px; }
+        .date-picker select { padding: 5px 10px; border: 1px solid var(--border-color); font-size: 0.9rem; cursor: pointer; }
 
-        .form-input:disabled {
-            background: #e0e0e0;
-        }
+        .progress-container { margin: 20px 0; }
+        .progress-label { text-align: center; margin-bottom: 5px; font-size: 0.9rem; color: var(--text-secondary); }
+        .progress-bar { width: 100%; height: 20px; background: #e0e0e0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary-color), #8BC34A); transition: width 0.3s; width: 0%; }
 
-        .btn {
-            padding: 5px 15px;
-            font-size: 0.9rem;
-            border: 1px outset #cccccc;
-            cursor: pointer;
-            color: #ffffff;
-            font-weight: bold;
-        }
+        .action-btn { width: 100%; padding: 12px; font-size: 1.1rem; font-weight: bold; margin: 20px 0; }
+        .info-text { text-align: center; font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
 
-        .btn-primary {
-            background: var(--primary-color);
-        }
+        .data-preview { max-height: 300px; overflow: auto; margin: 15px 0; border: 1px solid var(--border-color); display: none; }
+        .data-preview table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .data-preview th, .data-preview td { padding: 8px; text-align: left; border-bottom: 1px solid var(--border-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+        .data-preview th { background: #e8eaf6; font-weight: bold; position: sticky; top: 0; }
+        .data-preview tr:hover { background: #f5f5f5; }
 
-        .btn-secondary {
-            background: var(--secondary-color);
-        }
+        .stats { display: flex; gap: 20px; margin: 15px 0; padding: 10px; background: #f5f5f5; border-radius: 5px; display: none; }
+        .stat-item { text-align: center; flex: 1; }
+        .stat-value { font-size: 1.5rem; font-weight: bold; color: var(--secondary-color); }
+        .stat-label { font-size: 0.85rem; color: var(--text-secondary); }
 
-        .btn-warning {
-            background: var(--warning-color);
-        }
+        .message { text-align: center; padding: 10px; margin: 10px 0; border-radius: 5px; display: none; }
+        .message.success { display: block; background: #e8f5e9; border: 1px solid var(--success-color); color: var(--success-color); }
+        .message.error { display: block; background: #ffebee; border: 1px solid var(--error-color); color: var(--error-color); }
 
-        .btn:hover {
-            opacity: 0.9;
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .radio-group {
-            display: flex;
-            gap: 20px;
-            padding-left: 10px;
-        }
-
-        .radio-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .radio-item input[type="radio"] {
-            cursor: pointer;
-        }
-
-        .checkbox-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding-left: 10px;
-        }
-
-        .checkbox-group input[type="checkbox"] {
-            cursor: pointer;
-            width: 16px;
-            height: 16px;
-        }
-
-        .date-picker {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .date-picker select {
-            padding: 5px 10px;
-            border: 1px solid var(--border-color);
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
-
-        .progress-container {
-            margin: 20px 0;
-        }
-
-        .progress-label {
-            text-align: center;
-            margin-bottom: 5px;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 20px;
-            background: #e0e0e0;
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary-color), #8BC34A);
-            transition: width 0.3s;
-            width: 0%;
-        }
-
-        .action-btn {
-            width: 100%;
-            padding: 12px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            margin: 20px 0;
-        }
-
-        .info-text {
-            text-align: center;
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-top: 10px;
-        }
-
-        .data-preview {
-            max-height: 300px;
-            overflow: auto;
-            margin: 15px 0;
-            border: 1px solid var(--border-color);
-            display: none;
-        }
-
-        .data-preview table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-
-        .data-preview th,
-        .data-preview td {
-            padding: 8px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 150px;
-        }
-
-        .data-preview th {
-            background: #e8eaf6;
-            font-weight: bold;
-            position: sticky;
-            top: 0;
-        }
-
-        .data-preview tr:hover {
-            background: #f5f5f5;
-        }
-
-        .stats {
-            display: flex;
-            gap: 20px;
-            margin: 15px 0;
-            padding: 10px;
-            background: #f5f5f5;
-            border-radius: 5px;
-            display: none;
-        }
-
-        .stat-item {
-            text-align: center;
-            flex: 1;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--secondary-color);
-        }
-
-        .stat-label {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .message {
-            text-align: center;
-            padding: 10px;
-            margin: 10px 0;
-            border-radius: 5px;
-            display: none;
-        }
-
-        .message.success {
-            display: block;
-            background: #e8f5e9;
-            border: 1px solid var(--success-color);
-            color: var(--success-color);
-        }
-
-        .message.error {
-            display: block;
-            background: #ffebee;
-            border: 1px solid var(--error-color);
-            color: var(--error-color);
-        }
-
-        .log-container {
-            background: #000000;
-            color: #00ff00;
-            padding: 15px;
-            border-radius: 5px;
-            max-height: 200px;
-            overflow-y: auto;
-            font-family: 'Courier New', monospace;
-            font-size: 0.8rem;
-            margin-top: 15px;
-        }
-
-        .log-line {
-            margin: 2px 0;
-        }
-
-        .log-line.error {
-            color: #ff0000;
-        }
-
-        .log-line.warning {
-            color: #ffa500;
-        }
+        .log-container { background: #000000; color: #00ff00; padding: 15px; border-radius: 5px; max-height: 200px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.8rem; margin-top: 15px; }
+        .log-line { margin: 2px 0; }
+        .log-line.error { color: #ff0000; }
+        .log-line.warning { color: #ffa500; }
 
         @media (max-width: 600px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-            .form-label {
-                text-align: left;
-            }
+            .form-row { grid-template-columns: 1fr; }
+            .form-label { text-align: left; }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>Excel to Word 工具</h1>
-        
         <div class="tabs">
             <button class="tab-btn active" onclick="switchTab(0)">Excel导出Word原始记录</button>
             <button class="tab-btn" onclick="switchTab(1)">历年证书改最新</button>
         </div>
 
-        <!-- Tab 1: Excel导出Word原始记录 -->
         <div id="tab1" class="tab-content active">
             <div class="form-row">
                 <div class="form-label">Excel文件:</div>
                 <input type="text" class="form-input" id="excelPath" readonly>
                 <button class="btn btn-primary" onclick="selectExcel()">浏览</button>
             </div>
-
             <div class="form-row">
                 <div class="form-label">Word来源:</div>
                 <div class="radio-group">
@@ -373,13 +130,11 @@
                 </div>
                 <div></div>
             </div>
-
             <div class="form-row">
                 <div class="form-label" id="wordLabel">Word文件:</div>
                 <input type="text" class="form-input" id="wordPath" readonly>
                 <button class="btn btn-secondary" id="wordBtn" onclick="selectWord()">浏览</button>
             </div>
-
             <div class="form-row">
                 <div class="form-label">附加选项:</div>
                 <div class="checkbox-group">
@@ -388,7 +143,6 @@
                 </div>
                 <div></div>
             </div>
-
             <div class="form-row">
                 <div class="form-label">行范围:</div>
                 <div style="display: flex; align-items: center; gap: 10px; padding-left: 10px;">
@@ -400,7 +154,6 @@
                 </div>
                 <div></div>
             </div>
-
             <div id="statsContainer" class="stats">
                 <div class="stat-item">
                     <div class="stat-value" id="totalRecords">0</div>
@@ -411,85 +164,61 @@
                     <div class="stat-label">字段数量</div>
                 </div>
             </div>
-
             <div id="dataPreview" class="data-preview"></div>
-
             <button class="btn btn-warning action-btn" id="importBtn" onclick="startImport()" disabled>开始导入</button>
-
             <div class="progress-container" id="progressContainer" style="display: none;">
                 <div class="progress-label" id="progressLabel"></div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill"></div>
-                </div>
+                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
             </div>
-
             <div id="message1" class="message"></div>
-
             <div class="log-container" id="logContainer"></div>
-
             <div class="info-text">支持格式: .xls, .xlsx, .doc, .docx</div>
         </div>
 
-        <!-- Tab 2: 历年证书改最新 -->
         <div id="tab2" class="tab-content">
             <div class="form-row">
                 <div class="form-label">选择日期:</div>
                 <div class="date-picker" id="datePicker">
-                    <select id="year"></select>
-                    <span>年</span>
-                    <select id="month"></select>
-                    <span>月</span>
-                    <select id="day"></select>
-                    <span>日</span>
+                    <select id="year"></select><span>年</span>
+                    <select id="month"></select><span>月</span>
+                    <select id="day"></select><span>日</span>
                 </div>
                 <div></div>
             </div>
-
             <div class="form-row">
                 <div class="form-label">历年证书:</div>
                 <input type="text" class="form-input" id="historyPath" readonly>
                 <button class="btn btn-primary" onclick="selectHistoryFolder()">浏览</button>
             </div>
-
             <div class="form-row">
                 <div class="form-label">最新模板:</div>
                 <input type="text" class="form-input" id="templatePath" readonly>
                 <button class="btn btn-secondary" onclick="selectTemplateFolder()">浏览</button>
             </div>
-
             <button class="btn btn-warning action-btn" id="updateBtn" onclick="startUpdate()">开始更新</button>
-
             <div class="progress-container" id="progressContainer2" style="display: none;">
                 <div class="progress-label" id="progressLabel2"></div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill2"></div>
-                </div>
+                <div class="progress-bar"><div class="progress-fill" id="progressFill2"></div></div>
             </div>
-
             <div id="message2" class="message"></div>
-
             <div class="log-container" id="logContainer2"></div>
-
             <div class="info-text">功能: 1.修改Excel中检测日期 2.更新Word文档到最新模板</div>
         </div>
     </div>
 
-    <!-- Hidden file inputs -->
     <input type="file" id="excelFileInput" accept=".xls,.xlsx" style="display: none;" onchange="handleExcelSelect(event)">
     <input type="file" id="wordFileInput" accept=".doc,.docx" style="display: none;" onchange="handleWordSelect(event)">
     <input type="file" id="historyFolderInput" style="display: none;" webkitdirectory directory onchange="handleHistoryFolderSelect(event)">
     <input type="file" id="templateFolderInput" style="display: none;" webkitdirectory directory onchange="handleTemplateFolderSelect(event)">
+    <input type="file" id="wordFolderInput" style="display: none;" webkitdirectory directory onchange="handleWordFolderSelect(event)">
 
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
-    <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
-    <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+    <script src="libs/xlsx.full.min.js"></script>
+    <script src="libs/jszip.min.js"></script>
+    <script src="libs/FileSaver.min.js"></script>
+    <script src="libs/docx.min.js"></script>
 
     <script>
-        // Global variables
+        // 字段映射（与Python程序一致）
         const FIELD_MAPPING = {
             '证书单位': '客户名称',
             '证书单位地址': '联络信息',
@@ -501,70 +230,61 @@
             '检测日期': '校准/检定日期'
         };
 
+        // 全局变量
         let excelData = [];
         let excelHeaders = [];
         let wordFile = null;
         let wordFolderFiles = [];
         let historyFolderFiles = [];
         let templateFolderFiles = [];
-        
-        // docx library objects
         let docxLib = null;
-        let Document, Paragraph, TextRun, Packer, AlignmentType;
+        let Document, Paragraph, TextRun, Packer, AlignmentType, SectionProperties;
 
+        // 初始化函数
         function init() {
             console.log('初始化开始');
-            console.log('检查XLSX:', typeof window.XLSX);
-            console.log('检查JSZip:', typeof window.JSZip);
-            console.log('检查saveAs:', typeof window.saveAs);
-            console.log('检查docx:', typeof window.docx);
+            console.log('XLSX:', typeof window.XLSX);
+            console.log('JSZip:', typeof window.JSZip);
+            console.log('saveAs:', typeof window.saveAs);
+            console.log('docx:', typeof window.docx);
 
             if (typeof window.XLSX === 'undefined') {
-                console.error('XLSX库未加载成功');
-                alert('XLSX库加载失败，请刷新页面重试');
+                alert('XLSX库加载失败，请刷新页面');
                 return;
             }
 
-            // Initialize docx library
+            // 初始化docx库
             if (typeof window.docx !== 'undefined') {
                 docxLib = window.docx;
-                console.log('docx库对象:', docxLib);
                 
-                // Try different ways to access docx objects
+                // 尝试多种访问方式
                 if (docxLib.Document) {
                     Document = docxLib.Document;
                     Paragraph = docxLib.Paragraph;
                     TextRun = docxLib.TextRun;
                     Packer = docxLib.Packer;
                     AlignmentType = docxLib.AlignmentType;
-                } else if (docxLib.default && docxLib.default.Document) {
+                } else if (docxLib.default) {
                     Document = docxLib.default.Document;
                     Paragraph = docxLib.default.Paragraph;
                     TextRun = docxLib.default.TextRun;
                     Packer = docxLib.default.Packer;
                     AlignmentType = docxLib.default.AlignmentType;
-                } else {
-                    console.log('尝试直接使用docxLib');
-                    Document = docxLib.Document || docxLib;
-                    Paragraph = docxLib.Paragraph;
-                    TextRun = docxLib.TextRun;
-                    Packer = docxLib.Packer;
-                    AlignmentType = docxLib.AlignmentType;
                 }
 
                 console.log('Document:', typeof Document);
-                console.log('Paragraph:', typeof Paragraph);
-                console.log('TextRun:', typeof TextRun);
                 console.log('Packer:', typeof Packer);
-                console.log('AlignmentType:', typeof AlignmentType);
             } else {
-                console.error('docx库未加载成功');
+                console.error('docx库未加载');
+                alert('docx库加载失败，请刷新页面');
+                return;
             }
 
             initDatePicker();
             console.log('初始化完成');
         }
 
+        // 初始化日期选择器
         function initDatePicker() {
             const now = new Date();
             const yearSelect = document.getElementById('year');
@@ -592,6 +312,7 @@
             monthSelect.addEventListener('change', updateDays);
         }
 
+        // 更新日期选择器
         function updateDays() {
             const year = parseInt(document.getElementById('year').value);
             const month = parseInt(document.getElementById('month').value);
@@ -612,59 +333,54 @@
             }
         }
 
+        // 切换tab页
         function switchTab(index) {
-            const tabs = document.querySelectorAll('.tab-btn');
-            const contents = document.querySelectorAll('.tab-content');
-            tabs.forEach(t => t.classList.remove('active'));
-            contents.forEach(c => c.classList.remove('active'));
-            tabs[index].classList.add('active');
-            contents[index].classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn')[index].classList.add('active');
+            document.querySelectorAll('.tab-content')[index].classList.add('active');
         }
 
+        // 切换Word来源
         function toggleWordSource() {
             const isFolder = document.querySelector('input[name="wordSource"]:checked').value === 'folder';
-            const wordLabel = document.getElementById('wordLabel');
-            const wordBtn = document.getElementById('wordBtn');
-            
-            if (isFolder) {
-                wordLabel.textContent = 'Word文件夹:';
-                wordBtn.onclick = () => document.getElementById('historyFolderInput').click();
-            } else {
-                wordLabel.textContent = 'Word文件:';
-                wordBtn.onclick = () => document.getElementById('wordFileInput').click();
-            }
+            document.getElementById('wordLabel').textContent = isFolder ? 'Word文件夹:' : 'Word文件:';
             document.getElementById('wordPath').value = '';
+            if (isFolder) {
+                document.getElementById('wordBtn').onclick = () => document.getElementById('wordFolderInput').click();
+            } else {
+                document.getElementById('wordBtn').onclick = () => document.getElementById('wordFileInput').click();
+            }
             checkImportReady();
         }
 
-        function selectExcel() {
-            document.getElementById('excelFileInput').click();
-        }
+        // 选择Excel
+        function selectExcel() { document.getElementById('excelFileInput').click(); }
 
+        // 处理Excel选择
         function handleExcelSelect(event) {
             const file = event.target.files[0];
             if (!file) return;
-
-            const extension = file.name.split('.').pop().toLowerCase();
-            if (!['xls', 'xlsx'].includes(extension)) {
-                showMessage('message1', '请上传 Excel 文件 (.xls 或 .xlsx)', 'error');
-                addLog('message1', '请上传 Excel 文件', 'error');
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (!['xls', 'xlsx'].includes(ext)) {
+                showMessage('message1', '请上传 Excel 文件', 'error');
                 return;
             }
-
             document.getElementById('excelPath').value = file.name;
             readExcelFile(file);
         }
 
+        // 选择Word
         function selectWord() {
             const isFolder = document.querySelector('input[name="wordSource"]:checked').value === 'folder';
             if (isFolder) {
-                document.getElementById('templateFolderInput').click();
+                document.getElementById('wordFolderInput').click();
             } else {
                 document.getElementById('wordFileInput').click();
             }
         }
 
+        // 处理Word文件选择
         function handleWordSelect(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -673,31 +389,32 @@
             checkImportReady();
         }
 
-        function selectHistoryFolder() {
-            document.getElementById('historyFolderInput').click();
-        }
-
-        function handleHistoryFolderSelect(event) {
-            const files = event.target.files;
-            wordFolderFiles = Array.from(files).filter(f => 
-                f.name.endsWith('.doc') || f.name.endsWith('.docx')
-            );
+        // 处理Word文件夹选择
+        function handleWordFolderSelect(event) {
+            wordFolderFiles = Array.from(event.target.files).filter(f => f.name.endsWith('.doc') || f.name.endsWith('.docx'));
             document.getElementById('wordPath').value = wordFolderFiles.length + ' 个Word文件';
             checkImportReady();
         }
 
-        function selectTemplateFolder() {
-            document.getElementById('templateFolderInput').click();
+        // 选择历史文件夹
+        function selectHistoryFolder() { document.getElementById('historyFolderInput').click(); }
+
+        // 处理历史文件夹选择
+        function handleHistoryFolderSelect(event) {
+            historyFolderFiles = Array.from(event.target.files);
+            document.getElementById('historyPath').value = event.target.files.length + ' 个文件';
         }
 
+        // 选择模板文件夹
+        function selectTemplateFolder() { document.getElementById('templateFolderInput').click(); }
+
+        // 处理模板文件夹选择
         function handleTemplateFolderSelect(event) {
-            const files = event.target.files;
-            templateFolderFiles = Array.from(files).filter(f => 
-                f.name.endsWith('.doc') || f.name.endsWith('.docx')
-            );
+            templateFolderFiles = Array.from(event.target.files).filter(f => f.name.endsWith('.doc') || f.name.endsWith('.docx'));
             document.getElementById('templatePath').value = templateFolderFiles.length + ' 个模板文件';
         }
 
+        // 读取Excel文件
         function readExcelFile(file) {
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -729,19 +446,18 @@
                     addLog('logContainer', 'Excel 文件读取成功，共 ' + excelData.length + ' 条记录');
                     checkImportReady();
                 } catch (error) {
-                    showMessage('message1', '读取 Excel 文件失败：' + error.message, 'error');
-                    addLog('logContainer', '读取 Excel 文件失败：' + error.message, 'error');
+                    showMessage('message1', '读取失败：' + error.message, 'error');
+                    addLog('logContainer', '读取失败：' + error.message, 'error');
                 }
             };
             reader.readAsArrayBuffer(file);
         }
 
+        // 渲染数据预览
         function renderDataPreview() {
             const preview = document.getElementById('dataPreview');
             let html = '<table><thead><tr>';
-            excelHeaders.forEach(header => {
-                html += '<th>' + escapeHtml(header) + '</th>';
-            });
+            excelHeaders.forEach(header => { html += '<th>' + escapeHtml(header) + '</th>'; });
             html += '</tr></thead><tbody>';
 
             const displayRows = Math.min(excelData.length, 50);
@@ -756,19 +472,16 @@
             }
 
             if (excelData.length > 50) {
-                html += '<tr><td colspan="' + excelHeaders.length + '" style="text-align: center;">... 还有 ' + (excelData.length - 50) + ' 条记录未显示</td></tr>';
+                html += '<tr><td colspan="' + excelHeaders.length + '" style="text-align: center;">... 还有 ' + (excelData.length - 50) + ' 条记录</td></tr>';
             }
-
             html += '</tbody></table>';
             preview.innerHTML = html;
         }
 
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+        // HTML转义
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
 
+        // 格式化日期
         function formatDate(date) {
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -776,28 +489,114 @@
             return year + '年' + month + '月' + day + '日';
         }
 
+        // 检查导入是否就绪
         function checkImportReady() {
             const excelPath = document.getElementById('excelPath').value;
             const wordPath = document.getElementById('wordPath').value;
             const isFolder = document.querySelector('input[name="wordSource"]:checked').value === 'folder';
-            
             const ready = excelPath && (wordPath || (isFolder && wordFolderFiles.length > 0));
             document.getElementById('importBtn').disabled = !ready;
         }
 
+        // 处理值（与Python程序一致）
+        function processValue(field, value) {
+            if (value === undefined || value === null || value === '') return '';
+            let result = String(value);
+
+            // 检验地点去除_永嘉路
+            if (field === '检验地点' && result.includes('_永嘉路')) {
+                result = result.replace('_永嘉路', '');
+            }
+
+            // 检测日期格式化为"YYYY年MM月DD日"
+            if (field === '检测日期') {
+                if (value instanceof Date) {
+                    result = formatDate(value);
+                } else if (typeof value === 'number') {
+                    const date = new Date((value - 25569) * 86400 * 1000);
+                    result = formatDate(date);
+                } else if (typeof value === 'string') {
+                    const parsed = new Date(value);
+                    if (!isNaN(parsed.getTime())) result = formatDate(parsed);
+                }
+            }
+
+            return result;
+        }
+
+        // 创建Word文档（与Python程序逻辑一致）
+        function createWordDocument(record, templateName) {
+            if (!Document || !Paragraph || !TextRun) {
+                throw new Error('docx库未正确初始化');
+            }
+
+            // 按照Python程序的字段映射顺序创建文档
+            // 每个字段名后面跟字段值，模拟Word模板的段落结构
+            const children = [];
+
+            // 添加标题
+            children.push(
+                new Paragraph({
+                    children: [
+                        new TextRun({ text: '计量证书原始记录', bold: true, size: 36, font: '黑体' })
+                    ],
+                    alignment: AlignmentType ? AlignmentType.CENTER : 'center',
+                    spacing: { after: 400 }
+                })
+            );
+
+            // 按照字段映射添加内容
+            Object.keys(FIELD_MAPPING).forEach(excelField => {
+                const wordField = FIELD_MAPPING[excelField];
+                const value = record[excelField] || record[excelField.trim()] || '';
+                const processedValue = processValue(excelField, value);
+
+                // 添加字段名段落
+                children.push(
+                    new Paragraph({
+                        children: [
+                            new TextRun({ text: wordField, bold: true, size: 24, font: '宋体' })
+                        ],
+                        spacing: { after: 120 }
+                    })
+                );
+
+                // 添加字段值段落（模拟Python程序中的下一个段落）
+                const isDateField = excelField === '检测日期';
+                children.push(
+                    new Paragraph({
+                        children: [
+                            new TextRun({ 
+                                text: processedValue, 
+                                size: 24, 
+                                font: '宋体',
+                                alignment: isDateField ? 'right' : 'left'
+                            })
+                        ],
+                        spacing: { after: 200 }
+                    })
+                );
+            });
+
+            return new Document({ 
+                sections: [{ 
+                    properties: {}, 
+                    children: children 
+                }] 
+            });
+        }
+
+        // 开始导入
         async function startImport() {
             const startRow = parseInt(document.getElementById('startRow').value) || 1;
             const endRow = parseInt(document.getElementById('endRow').value) || excelData.length;
 
             if (startRow < 1 || startRow > excelData.length) {
                 showMessage('message1', '开始行无效', 'error');
-                addLog('logContainer', '开始行无效', 'error');
                 return;
             }
-
             if (endRow < startRow || endRow > excelData.length) {
                 showMessage('message1', '结束行无效', 'error');
-                addLog('logContainer', '结束行无效', 'error');
                 return;
             }
 
@@ -821,13 +620,27 @@
                     addLog('logContainer', '处理第 ' + (i + 1) + ' 条记录');
 
                     const record = excelData[i];
-                    const doc = createWordDocument(record);
+                    
+                    // 获取Word文件名
+                    let templateName = '原始记录';
+                    if (wordFile) {
+                        templateName = wordFile.name.split('.')[0];
+                    } else if (wordFolderFiles.length > 0) {
+                        // 根据样品名称匹配Word文件
+                        const sampleName = record['样品名称'] || '';
+                        const matchedFile = findBestTemplate(sampleName, wordFolderFiles);
+                        if (matchedFile) {
+                            templateName = matchedFile.name.split('.')[0];
+                        }
+                    }
+
+                    const doc = createWordDocument(record, templateName);
                     const blob = await Packer.toBlob(doc);
 
                     let sampleName = record['样品名称'] || record['样品名称'.trim()] || '记录' + (i + 1);
-                    sampleName = String(sampleName).replace(/[<>:"/\\|?*]/g, '').trim() || '记录' + (i + 1);
+                    sampleName = String(sampleName).replace(/[<>:"\/\\|?*]/g, '').trim() || '记录' + (i + 1);
                     const serialNum = String(i + 1).padStart(2, '0');
-                    const fileName = serialNum + '_' + sampleName + '_原始记录.docx';
+                    const fileName = serialNum + '_' + sampleName + '_' + templateName + '.docx';
 
                     zip.file(fileName, blob);
                     addLog('logContainer', '生成文件：' + fileName);
@@ -853,65 +666,50 @@
             }
         }
 
-        function createWordDocument(record) {
-            if (!Document || !Paragraph || !TextRun) {
-                throw new Error('docx库未正确初始化');
-            }
+        // 查找最佳匹配的Word模板
+        function findBestTemplate(sampleName, files) {
+            if (files.length === 0) return null;
+            if (files.length === 1) return files[0];
 
-            const children = [
-                new Paragraph({
-                    children: [
-                        new TextRun({ text: '计量证书原始记录', bold: true, size: 36, font: '黑体' })
-                    ],
-                    alignment: AlignmentType ? AlignmentType.CENTER : 'center',
-                    spacing: { after: 400 }
-                })
-            ];
-
-            Object.keys(FIELD_MAPPING).forEach(excelField => {
-                const wordField = FIELD_MAPPING[excelField];
-                const value = record[excelField] || record[excelField.trim()] || '';
-                const processedValue = processValue(excelField, value);
-
-                children.push(
-                    new Paragraph({
-                        children: [
-                            new TextRun({ text: wordField + '：', bold: true, size: 24, font: '宋体' }),
-                            new TextRun({ text: processedValue, size: 24, font: '宋体' })
-                        ],
-                        spacing: { after: 200 }
-                    })
-                );
-            });
-
-            return new Document({
-                sections: [{ properties: {}, children: children }]
-            });
-        }
-
-        function processValue(field, value) {
-            if (value === undefined || value === null || value === '') return '';
-            let result = String(value);
-
-            if (field === '检验地点' && result.includes('_永嘉路')) {
-                result = result.replace('_永嘉路', '');
-            }
-
-            if (field === '检测日期') {
-                if (value instanceof Date) {
-                    result = formatDate(value);
-                } else if (typeof value === 'number') {
-                    const date = new Date((value - 25569) * 86400 * 1000);
-                    result = formatDate(date);
-                } else if (typeof value === 'string') {
-                    const parsed = new Date(value);
-                    if (!isNaN(parsed.getTime())) result = formatDate(parsed);
+            // 尝试匹配样品名称
+            for (const file of files) {
+                if (file.name.includes(sampleName)) {
+                    return file;
                 }
             }
 
-            return result;
+            return files[0]; // 如果没有匹配，返回第一个
         }
 
+        // 提取序列号前缀
+        function extractSerialPrefix(filename) {
+            const nameWithoutExt = filename.split('.')[0];
+            const plusPos = nameWithoutExt.indexOf('+');
+            if (plusPos > 0) {
+                return nameWithoutExt.substring(0, plusPos).trim();
+            }
+            return nameWithoutExt.trim();
+        }
+
+        // 查找最佳模板（用于历年证书更新）
+        function findBestTemplateForUpdate(oldFilename, templates) {
+            if (templates.length === 0) return null;
+            if (templates.length === 1) return templates[0];
+
+            const oldBase = extractSerialPrefix(oldFilename);
+            let bestMatch = null;
+
+            templates.forEach(template => {
+                const templateBase = extractSerialPrefix(template.name);
+                if (oldBase === templateBase) {
+                    bestMatch = template;
+                }
+            });
+
+            return bestMatch || templates[0];
+        }
+
+        // 开始更新历年证书
         async function startUpdate() {
             const year = document.getElementById('year').value;
             const month = document.getElementById('month').value.padStart(2, '0');
@@ -923,13 +721,10 @@
 
             if (!historyPath || historyPath.includes('0 个')) {
                 showMessage('message2', '请选择历年证书文件夹', 'error');
-                addLog('logContainer2', '未选择历年证书文件夹', 'error');
                 return;
             }
-
             if (!templatePath || templatePath.includes('0 个')) {
                 showMessage('message2', '请选择最新模板文件夹', 'error');
-                addLog('logContainer2', '未选择最新模板文件夹', 'error');
                 return;
             }
 
@@ -944,8 +739,8 @@
             addLog('logContainer2', '选择日期: ' + selectedDate);
 
             try {
-                // Process Excel files
-                const excelFiles = historyFolderFiles.filter(f => 
+                // 处理Excel文件
+                const excelFiles = historyFolderFiles.filter(f =>
                     f.name.includes('计量证书导入格式') && (f.name.endsWith('.xls') || f.name.endsWith('.xlsx'))
                 );
 
@@ -955,13 +750,13 @@
                     addLog('logContainer2', '处理Excel文件: ' + file.name);
 
                     const reader = new FileReader();
-                    const excelData = await new Promise((resolve, reject) => {
+                    const data = await new Promise((resolve, reject) => {
                         reader.onload = (e) => resolve(new Uint8Array(e.target.result));
                         reader.onerror = reject;
                         reader.readAsArrayBuffer(file);
                     });
 
-                    const workbook = XLSX.read(excelData, { type: 'array', cellDates: true });
+                    const workbook = XLSX.read(data, { type: 'array', cellDates: true });
                     const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
                     const jsonData = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
 
@@ -973,12 +768,12 @@
                         const updatedData = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
                         const blob = new Blob([updatedData], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
                         saveAs(blob, '已更新_' + file.name);
-                        addLog('logContainer2', 'Excel文件检测日期已更新为: ' + selectedDate);
+                        addLog('logContainer2', 'Excel日期已更新为: ' + selectedDate);
                     }
                 }
 
-                // Process Word files
-                const wordFiles = historyFolderFiles.filter(f => 
+                // 处理Word文件
+                const wordFiles = historyFolderFiles.filter(f =>
                     f.name.includes('原始记录') && (f.name.endsWith('.doc') || f.name.endsWith('.docx'))
                 );
 
@@ -988,12 +783,12 @@
                 for (let i = 0; i < wordFiles.length; i++) {
                     const progress = 60 + Math.round((i / wordFiles.length) * 30);
                     progressFill.style.width = progress + '%';
-                    progressLabel.textContent = '处理进度: ' + (i + 1) + '/' + wordFiles.length + ' (' + progress + '%) - ' + wordFiles[i].name;
+                    progressLabel.textContent = '处理进度: ' + (i + 1) + '/' + wordFiles.length + ' (' + progress + '%)';
                     addLog('logContainer2', '处理Word文件: ' + wordFiles[i].name);
 
-                    const templateMatch = findBestTemplate(wordFiles[i].name, templateFolderFiles);
+                    const templateMatch = findBestTemplateForUpdate(wordFiles[i].name, templateFolderFiles);
                     if (!templateMatch) {
-                        addLog('logContainer2', '未找到匹配的模板文件: ' + wordFiles[i].name, 'warning');
+                        addLog('logContainer2', '未找到匹配的模板: ' + wordFiles[i].name, 'warning');
                         continue;
                     }
 
@@ -1015,32 +810,7 @@
             }
         }
 
-        function findBestTemplate(oldFilename, templates) {
-            if (templates.length === 0) return null;
-            if (templates.length === 1) return templates[0];
-
-            const oldBase = extractSerialPrefix(oldFilename);
-            let bestMatch = null;
-
-            templates.forEach(template => {
-                const templateBase = extractSerialPrefix(template.name);
-                if (oldBase === templateBase) {
-                    bestMatch = template;
-                }
-            });
-
-            return bestMatch || templates[0];
-        }
-
-        function extractSerialPrefix(filename) {
-            const nameWithoutExt = filename.split('.')[0];
-            const plusPos = nameWithoutExt.indexOf('+');
-            if (plusPos > 0) {
-                return nameWithoutExt.substring(0, plusPos).trim();
-            }
-            return nameWithoutExt.trim();
-        }
-
+        // 显示消息
         function showMessage(id, message, type) {
             const el = document.getElementById(id);
             el.textContent = message;
@@ -1048,6 +818,7 @@
             setTimeout(() => { el.className = 'message'; }, 5000);
         }
 
+        // 添加日志
         function addLog(containerId, message, type) {
             const container = document.getElementById(containerId);
             const line = document.createElement('div');
@@ -1058,7 +829,6 @@
             container.scrollTop = container.scrollHeight;
         }
 
-        // Initialize
         window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
