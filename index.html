@@ -6,29 +6,12 @@
     <title>Excel to Word 原始记录工具</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
     <script src="https://cdn.bootcdn.net/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script>
-        if (typeof XLSX === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
-        }
-    </script>
-    <script src="https://cdn.bootcdn.net/ajax/libs/docx/7.8.2/docx.umd.js"></script>
-    <script>
-        if (typeof docx === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.umd.js"><\/script>');
-        }
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.bootcdn.net/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script>
-        if (typeof JSZip === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"><\/script>');
-        }
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script src="https://cdn.bootcdn.net/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-    <script>
-        if (typeof saveAs === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"><\/script>');
-        }
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
     <style>
         :root {
             --primary: #667eea;
@@ -802,8 +785,10 @@
     <script>
         window.addEventListener('DOMContentLoaded', function() {
             console.log('页面加载完成，开始初始化');
+            console.log('检查docx库:', typeof window.docx);
+            console.log('docx对象:', window.docx);
 
-            const docxLib = window.docx;
+            const docxLib = window.docx || (typeof docx !== 'undefined' ? docx : null);
             const XLSXLib = window.XLSX;
             const JSZipLib = window.JSZip;
             const FileSaverLib = window.saveAs;
@@ -814,6 +799,7 @@
                     document.body.innerHTML = '<div class="library-warning">错误：' + name + ' 库加载失败，请检查网络连接后刷新页面</div>';
                     return false;
                 }
+                console.log(name + ' 库加载成功');
                 return true;
             };
 
@@ -822,7 +808,25 @@
             if (!checkLibrary(JSZipLib, 'JSZip')) return;
             if (!checkLibrary(FileSaverLib, 'FileSaver')) return;
 
-            const { Document, Paragraph, TextRun, Packer, AlignmentType } = docxLib;
+            let Document, Paragraph, TextRun, Packer, AlignmentType;
+            
+            if (docxLib.Document) {
+                Document = docxLib.Document;
+                Paragraph = docxLib.Paragraph;
+                TextRun = docxLib.TextRun;
+                Packer = docxLib.Packer;
+                AlignmentType = docxLib.AlignmentType;
+            } else if (docxLib.default && docxLib.default.Document) {
+                Document = docxLib.default.Document;
+                Paragraph = docxLib.default.Paragraph;
+                TextRun = docxLib.default.TextRun;
+                Packer = docxLib.default.Packer;
+                AlignmentType = docxLib.default.AlignmentType;
+            } else {
+                console.error('docx库结构不匹配');
+                document.body.innerHTML = '<div class="library-warning">错误：docx 库版本不兼容，请刷新页面重试</div>';
+                return;
+            }
 
             const FIELD_MAPPING = {
                 '证书单位': '客户名称',
