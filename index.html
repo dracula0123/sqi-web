@@ -507,6 +507,10 @@
         let wordFolderFiles = [];
         let historyFolderFiles = [];
         let templateFolderFiles = [];
+        
+        // docx library objects
+        let docxLib = null;
+        let Document, Paragraph, TextRun, Packer, AlignmentType;
 
         function init() {
             console.log('初始化开始');
@@ -519,6 +523,42 @@
                 console.error('XLSX库未加载成功');
                 alert('XLSX库加载失败，请刷新页面重试');
                 return;
+            }
+
+            // Initialize docx library
+            if (typeof window.docx !== 'undefined') {
+                docxLib = window.docx;
+                console.log('docx库对象:', docxLib);
+                
+                // Try different ways to access docx objects
+                if (docxLib.Document) {
+                    Document = docxLib.Document;
+                    Paragraph = docxLib.Paragraph;
+                    TextRun = docxLib.TextRun;
+                    Packer = docxLib.Packer;
+                    AlignmentType = docxLib.AlignmentType;
+                } else if (docxLib.default && docxLib.default.Document) {
+                    Document = docxLib.default.Document;
+                    Paragraph = docxLib.default.Paragraph;
+                    TextRun = docxLib.default.TextRun;
+                    Packer = docxLib.default.Packer;
+                    AlignmentType = docxLib.default.AlignmentType;
+                } else {
+                    console.log('尝试直接使用docxLib');
+                    Document = docxLib.Document || docxLib;
+                    Paragraph = docxLib.Paragraph;
+                    TextRun = docxLib.TextRun;
+                    Packer = docxLib.Packer;
+                    AlignmentType = docxLib.AlignmentType;
+                }
+
+                console.log('Document:', typeof Document);
+                console.log('Paragraph:', typeof Paragraph);
+                console.log('TextRun:', typeof TextRun);
+                console.log('Packer:', typeof Packer);
+                console.log('AlignmentType:', typeof AlignmentType);
+            } else {
+                console.error('docx库未加载成功');
             }
 
             initDatePicker();
@@ -814,12 +854,16 @@
         }
 
         function createWordDocument(record) {
+            if (!Document || !Paragraph || !TextRun) {
+                throw new Error('docx库未正确初始化');
+            }
+
             const children = [
-                new docx.Paragraph({
+                new Paragraph({
                     children: [
-                        new docx.TextRun({ text: '计量证书原始记录', bold: true, size: 36, font: '黑体' })
+                        new TextRun({ text: '计量证书原始记录', bold: true, size: 36, font: '黑体' })
                     ],
-                    alignment: docx.AlignmentType.CENTER,
+                    alignment: AlignmentType ? AlignmentType.CENTER : 'center',
                     spacing: { after: 400 }
                 })
             ];
@@ -830,17 +874,17 @@
                 const processedValue = processValue(excelField, value);
 
                 children.push(
-                    new docx.Paragraph({
+                    new Paragraph({
                         children: [
-                            new docx.TextRun({ text: wordField + '：', bold: true, size: 24, font: '宋体' }),
-                            new docx.TextRun({ text: processedValue, size: 24, font: '宋体' })
+                            new TextRun({ text: wordField + '：', bold: true, size: 24, font: '宋体' }),
+                            new TextRun({ text: processedValue, size: 24, font: '宋体' })
                         ],
                         spacing: { after: 200 }
                     })
                 );
             });
 
-            return new docx.Document({
+            return new Document({
                 sections: [{ properties: {}, children: children }]
             });
         }
