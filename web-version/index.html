@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel to Word 工具</title>
+    <style>
+        :root {
+            --bg-color: #f0f0f0;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #cccccc;
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --warning-color: #FF9800;
+            --error-color: #f44336;
+            --success-color: #4CAF50;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Noto Sans SC', Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        h1 { text-align: center; color: var(--text-primary); font-size: 1.4rem; margin-bottom: 20px; }
+
+        .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; }
+
+        .tab-btn {
+            padding: 10px 20px; background: #e0e0e0; border: 1px solid var(--border-color);
+            border-bottom: none; color: var(--text-secondary); font-size: 1rem; cursor: pointer;
+            transition: all 0.3s; border-radius: 5px 5px 0 0; margin-right: 2px;
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg); color: var(--text-primary); font-weight: bold;
+            border-bottom: 2px solid var(--card-bg); margin-bottom: -2px;
+        }
+
+        .tab-content { display: none; background: var(--card-bg); padding: 30px; border-radius: 5px; border: 1px solid var(--border-color); }
+        .tab-content.active { display: block; }
+
+        .form-row { display: grid; grid-template-columns: 80px 1fr 80px; gap: 10px; align-items: center; margin-bottom: 15px; }
+        .form-label { font-size: 1rem; color: var(--text-primary); text-align: right; font-weight: 500; }
+        .form-input { padding: 8px 12px; border: 2px groove var(--border-color); font-size: 1rem; background: #ffffff; }
+        .form-input:disabled { background: #e0e0e0; }
+
+        .btn { padding: 5px 15px; font-size: 0.9rem; border: 1px outset #cccccc; cursor: pointer; color: #ffffff; font-weight: bold; }
+        .btn-primary { background: var(--primary-color); }
+        .btn-secondary { background: var(--secondary-color); }
+        .btn-warning { background: var(--warning-color); }
+        .btn:hover { opacity: 0.9; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .radio-group { display: flex; gap: 20px; padding-left: 10px; }
+        .radio-item { display: flex; align-items: center; gap: 5px; }
+        .radio-item input[type="radio"] { cursor: pointer; }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; padding-left: 10px; }
+        .checkbox-group input[type="checkbox"] { cursor: pointer; width: 16px; height: 16px; }
+
+        .date-picker { display: flex; align-items: center; gap: 5px; }
+        .date-picker select { padding: 5px 10px; border: 1px solid var(--border-color); font-size: 0.9rem; cursor: pointer; }
+
+        .progress-container { margin: 20px 0; }
+        .progress-label { text-align: center; margin-bottom: 5px; font-size: 0.9rem; color: var(--text-secondary); }
+        .progress-bar { width: 100%; height: 20px; background: #e0e0e0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary-color), #8BC34A); transition: width 0.3s; width: 0%; }
+
+        .action-btn { width: 100%; padding: 12px; font-size: 1.1rem; font-weight: bold; margin: 20px 0; }
+        .info-text { text-align: center; font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; }
+
+        .data-preview { max-height: 300px; overflow: auto; margin: 15px 0; border: 1px solid var(--border-color); display: none; }
+        .data-preview table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .data-preview th, .data-preview td { padding: 8px; text-align: left; border-bottom: 1px solid var(--border-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+        .data-preview th { background: #e8eaf6; font-weight: bold; position: sticky; top: 0; }
+        .data-preview tr:hover { background: #f5f5f5; }
+
+        .stats { display: flex; gap: 20px; margin: 15px 0; padding: 10px; background: #f5f5f5; border-radius: 5px; display: none; }
+        .stat-item { text-align: center; flex: 1; }
+        .stat-value { font-size: 1.5rem; font-weight: bold; color: var(--secondary-color); }
+        .stat-label { font-size: 0.85rem; color: var(--text-secondary); }
+
+        .message { text-align: center; padding: 10px; margin: 10px 0; border-radius: 5px; display: none; }
+        .message.success { display: block; background: #e8f5e9; border: 1px solid var(--success-color); color: var(--success-color); }
+        .message.error { display: block; background: #ffebee; border: 1px solid var(--error-color); color: var(--error-color); }
+
+        .log-container { background: #000000; color: #00ff00; padding: 15px; border-radius: 5px; max-height: 200px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.8rem; margin-top: 15px; }
+        .log-line { margin: 2px 0; }
+        .log-line.error { color: #ff0000; }
+        .log-line.warning { color: #ffa500; }
+
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+            .form-label { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Excel to Word 工具</h1>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(0)">Excel导出Word原始记录</button>
+            <button class="tab-btn" onclick="switchTab(1)">历年证书改最新</button>
+        </div>
+
+        <div id="tab1" class="tab-content active">
+            <div class="form-row">
+                <div class="form-label">Excel文件:</div>
+                <input type="text" class="form-input" id="excelPath" readonly>
+                <button class="btn btn-primary" onclick="selectExcel()">浏览</button>
+            </div>
+            <div class="form-row">
+                <div class="form-label">Word来源:</div>
+                <div class="radio-group">
+                    <div class="radio-item">
+                        <input type="radio" name="wordSource" value="file" checked onchange="toggleWordSource()">
+                        <label>Word文件</label>
+                    </div>
+                    <div class="radio-item">
+                        <input type="radio" name="wordSource" value="folder" onchange="toggleWordSource()">
+                        <label>Word文件夹</label>
+                    </div>
+                </div>
+                <div></div>
+            </div>
+            <div class="form-row">
+                <div class="form-label" id="wordLabel">Word文件:</div>
+                <input type="text" class="form-input" id="wordPath" readonly>
+                <button class="btn btn-secondary" id="wordBtn" onclick="selectWord()">浏览</button>
+            </div>
+            <div class="form-row">
+                <div class="form-label">附加选项:</div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="copyQIS">
+                    <label for="copyQIS">复制QIS内页</label>
+                </div>
+                <div></div>
+            </div>
+            <div class="form-row">
+                <div class="form-label">行范围:</div>
+                <div style="display: flex; align-items: center; gap: 10px; padding-left: 10px;">
+                    <label>开始行:</label>
+                    <input type="number" id="startRow" value="1" min="1" style="width: 60px; padding: 5px;">
+                    <label>结束行:</label>
+                    <input type="number" id="endRow" value="" placeholder="全部" style="width: 60px; padding: 5px;">
+                    <span style="font-size: 0.85rem; color: #999;">(留空=全部)</span>
+                </div>
+                <div></div>
+            </div>
+            <div id="statsContainer" class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalRecords">0</div>
+                    <div class="stat-label">总记录数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalColumns">0</div>
+                    <div class="stat-label">字段数量</div>
+                </div>
+            </div>
+            <div id="dataPreview" class="data-preview"></div>
+            <button class="btn btn-warning action-btn" id="importBtn" onclick="startImport()" disabled>开始导入</button>
+            <div class="progress-container" id="progressContainer" style="display: none;">
+                <div class="progress-label" id="progressLabel"></div>
+                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+            <div id="message1" class="message"></div>
+            <div class="log-container" id="logContainer"></div>
+            <div class="info-text">支持格式: .xls, .xlsx, .docx</div>
+        </div>
+
+        <div id="tab2" class="tab-content">
+            <div class="form-row">
+                <div class="form-label">选择日期:</div>
+                <div class="date-picker" id="datePicker">
+                    <select id="year"></select><span>年</span>
+                    <select id="month"></select><span>月</span>
+                    <select id="day"></select><span>日</span>
+                </div>
+                <div></div>
+            </div>
+            <div class="form-row">
+                <div class="form-label">历年证书:</div>
+                <input type="text" class="form-input" id="historyPath" readonly>
+                <button class="btn btn-primary" onclick="selectHistoryFolder()">浏览</button>
+            </div>
+            <div class="form-row">
+                <div class="form-label">最新模板:</div>
+                <input type="text" class="form-input" id="templatePath" readonly>
+                <button class="btn btn-secondary" onclick="selectTemplateFolder()">浏览</button>
+            </div>
+            <button class="btn btn-warning action-btn" id="updateBtn" onclick="startUpdate()">开始更新</button>
+            <div class="progress-container" id="progressContainer2" style="display: none;">
+                <div class="progress-label" id="progressLabel2"></div>
+                <div class="progress-bar"><div class="progress-fill" id="progressFill2"></div></div>
+            </div>
+            <div id="message2" class="message"></div>
+            <div class="log-container" id="logContainer2"></div>
+            <div class="info-text">功能: 1.修改Excel中检测日期 2.更新Word文档到最新模板</div>
+        </div>
+    </div>
+
+    <input type="file" id="excelFileInput" accept=".xls,.xlsx" style="display: none;" onchange="handleExcelSelect(event)">
+    <input type="file" id="wordFileInput" accept=".doc,.docx" style="display: none;" onchange="handleWordSelect(event)">
+    <input type="file" id="historyFolderInput" style="display: none;" webkitdirectory directory onchange="handleHistoryFolderSelect(event)">
+    <input type="file" id="templateFolderInput" style="display: none;" webkitdirectory directory onchange="handleTemplateFolderSelect(event)">
+    <input type="file" id="wordFolderInput" style="display: none;" webkitdirectory directory onchange="handleWordFolderSelect(event)">
+
+    <script src="libs/xlsx.full.min.js"></script>
+    <script src="libs/jszip.min.js"></script>
+    <script src="libs/FileSaver.min.js"></script>
+
+    <script>
+        // 字段映射（与Python程序一致）
+        const FIELD_MAPPING = {
+            '证书单位': '客户名称',
+            '证书单位地址': '联络信息',
+            '样品名称': '器具名称',
+            '型号规格': '型号/规格',
+            '出厂编号': '出厂编号',
+            '制作厂名': '制造单位',
+            '检验地点': '地点',
+            '检测日期': '校准/检定日期'
+        };
+
+        // 全局变量
+        let excelData = [];
+        let excelHeaders = [];
+        let wordFile = null;
+        let wordFolderFiles = [];
+        let wordFolderAllFiles = [];
+        let historyFolderFiles = [];
+        let templateFolderFiles = [];
+        let copiedQisDirs = new Set();
+
+        // 初始化函数
+        function init() {
+            console.log('初始化开始');
+            console.log('XLSX:', typeof window.XLSX);
+            console.log('JSZip:', typeof window.JSZip);
+            console.log('saveAs:', typeof window.saveAs);
+
+            if (typeof window.XLSX === 'undefined') {
+                alert('XLSX库加载失败，请刷新页面');
+                return;
+            }
+
+            initDatePicker();
+            console.log('初始化完成');
+        }
+
+        // 初始化日期选择器
+        function initDatePicker() {
+            const now = new Date();
+            const yearSelect = document.getElementById('year');
+            const monthSelect = document.getElementById('month');
+            const daySelect = document.getElementById('day');
+
+            for (let y = now.getFullYear() - 10; y <= now.getFullYear() + 2; y++) {
+                const option = document.createElement('option');
+                option.value = y;
+                option.textContent = y;
+                if (y === now.getFullYear()) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+
+            for (let m = 1; m <= 12; m++) {
+                const option = document.createElement('option');
+                option.value = m;
+                option.textContent = m.toString().padStart(2, '0');
+                if (m === now.getMonth() + 1) option.selected = true;
+                monthSelect.appendChild(option);
+            }
+
+            updateDays();
+            yearSelect.addEventListener('change', updateDays);
+            monthSelect.addEventListener('change', updateDays);
+        }
+
+        // 更新日期选择器
+        function updateDays() {
+            const year = parseInt(document.getElementById('year').value);
+            const month = parseInt(document.getElementById('month').value);
+            const daySelect = document.getElementById('day');
+            daySelect.innerHTML = '';
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const now = new Date();
+            const currentDay = now.getDate();
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const option = document.createElement('option');
+                option.value = d;
+                option.textContent = d.toString().padStart(2, '0');
+                if (d === currentDay && month === now.getMonth() + 1 && year === now.getFullYear()) {
+                    option.selected = true;
+                }
+                daySelect.appendChild(option);
+            }
+        }
+
+        // 切换tab页
+        function switchTab(index) {
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn')[index].classList.add('active');
+            document.querySelectorAll('.tab-content')[index].classList.add('active');
+        }
+
+        // 切换Word来源
+        function toggleWordSource() {
+            const isFolder = document.querySelector('input[name="wordSource"]:checked').value === 'folder';
+            document.getElementById('wordLabel').textContent = isFolder ? 'Word文件夹:' : 'Word文件:';
+            document.getElementById('wordPath').value = '';
+            if (isFolder) {
+                document.getElementById('wordBtn').onclick = () => document.getElementById('wordFolderInput').click();
+            } else {
+                document.getElementById('wordBtn').onclick = () => document.getElementById('wordFileInput').click();
+                wordFolderFiles = [];
+                wordFolderAllFiles = [];
+            }
+            copiedQisDirs.clear();
+            checkImportReady();
+        }
+
+        // 选择Excel
+        function selectExcel() { document.getElementById('excelFileInput').click(); }
+
+        // 处理Excel选择
+        function handleExcelSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (!['xls', 'xlsx'].includes(ext)) {
+                showMessage('message1', '请上传 Excel 文件', 'error');
+                return;
+            }
+            document.getElementById('excelPath').value = file.name;
+            readExcelFile(file);
+        }
+
+        // 选择Word
+        function selectWord() {
+            const isFolder = document.querySelector('input[name="wordSource"]:checked').value === 'folder';
+            if (isFolder) {
+                document.getElementById('wordFolderInput').click();
+            } else {
+                document.getElementById('wordFileInput').click();
+            }
+        }
+
+        // 处理Word文件选择
+        function handleWordSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (file.name.endsWith('.doc')) {
+                showDocConversionDialog();
+                return;
+            }
+            
+            if (!file.name.endsWith('.docx')) {
+                showMessage('message1', '只支持.doc或.docx格式的Word模板', 'error');
+                return;
+            }
+            wordFile = file;
+            document.getElementById('wordPath').value = file.name;
+            checkImportReady();
+        }
+
+        // 处理Word文件夹选择
+        function handleWordFolderSelect(event) {
+            wordFolderFiles = Array.from(event.target.files).filter(f => f.name.endsWith('.docx'));
+            wordFolderAllFiles = Array.from(event.target.files);
+            const docFiles = Array.from(event.target.files).filter(f => f.name.endsWith('.doc'));
+            
+            if (wordFolderFiles.length === 0 && docFiles.length > 0) {
+                showDocConversionDialog();
+                return;
+            }
+            
+            if (wordFolderFiles.length === 0) {
+                showMessage('message1', '文件夹中没有Word文件', 'error');
+                return;
+            }
+            
+            if (docFiles.length > 0) {
+                showMessage('message1', '已自动跳过 ' + docFiles.length + ' 个.doc文件（不支持旧版格式），处理了 ' + wordFolderFiles.length + ' 个.docx文件', 'warning');
+            }
+            
+            document.getElementById('wordPath').value = wordFolderFiles.length + ' 个Word文件';
+            checkImportReady();
+        }
+
+        // 选择历史文件夹
+        function selectHistoryFolder() { document.getElementById('historyFolderInput').click(); }
+
+        // 处理历史文件夹选择
+        function handleHistoryFolderSelect(event) {
+            historyFolderFiles = Array.from(event.target.files);
+            document.getElementById('historyPath').value = event.target.files.length + ' 个文件';
+        }
+
+        // 选择模板文件夹
+        function selectTemplateFolder() { document.getElementById('templateFolderInput').click(); }
+
+        // 处理模板文件夹选择
+        function handleTemplateFolderSelect(event) {
+            templateFolderFiles = Array.from(event.target.files).filter(f => f.name.endsWith('.doc') || f.name.endsWith('.docx'));
+            document.getElementById('templatePath').value = templateFolderFiles.length + ' 个模板文件';
+        }
+
+        // 读取Excel文件
+        function readExcelFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                    if (jsonData.length === 0) {
+                        showMessage('message1', 'Excel 文件中没有数据', 'error');
+                        return;
+                    }
+
+                    excelData = jsonData;
+                    excelHeaders = Object.keys(jsonData[0] || {});
+
+                    document.getElementById('totalRecords').textContent = excelData.length;
+                    document.getElementById('totalColumns').textContent = excelHeaders.length;
+                    document.getElementById('statsContainer').style.display = 'flex';
+
+                    renderDataPreview();
+                    document.getElementById('dataPreview').style.display = 'block';
+
+                    const endRowInput = document.getElementById('endRow');
+                    endRowInput.value = excelData.length;
+                    endRowInput.max = excelData.length;
+
+                    addLog('logContainer', 'Excel 文件读取成功，共 ' + excelData.length + ' 条记录');
+                    checkImportReady();
+                } catch (error) {
+                    showMessage('message1', '读取失败：' + error.message, 'error');
+                    addLog('logContainer', '读取失败：' + error.message, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // 渲染数据预览
+        function renderDataPreview() {
+            const preview = document.getElementById('dataPreview');
+            let html = '<table><thead><tr>';
+            excelHeaders.forEach(header => { html += '<th>' + escapeHtml(header) + '</th>'; });
+            html += '</tr></thead><tbody>';
+
+            const displayRows = Math.min(excelData.length, 50);
+            for (let i = 0; i < displayRows; i++) {
+                html += '<tr>';
+                excelHeaders.forEach(header => {
+                    let value = excelData[i][header] || '';
+                    if (value instanceof Date) value = formatDate(value);
+                    html += '<td title="' + escapeHtml(String(value)) + '">' + escapeHtml(String(value)) + '</td>';
+                });
+                html += '</tr>';
+            }
+
+            if (excelData.length > 50) {
+                html += '<tr><td colspan="' + excelHeaders.length + '" style="text-align: center;">... 还有 ' + (excelData.length - 50) + ' 条记录</td></tr>';
+            }
+            html += '</tbody></table>';
+            preview.innerHTML = html;
+        }
+
+        // HTML转义
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+        // 显示.doc转换提示对话框
+        function showDocConversionDialog() {
+            const dialog = document.createElement('div');
+            dialog.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;';
+            
+            const content = document.createElement('div');
+            content.style.cssText = 'background: white; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%; box-shadow: 0 4px 6px rgba(0,0,0,0.1);';
+            
+            content.innerHTML = `
+                <h3 style="margin: 0 0 15px 0; color: #333;">⚠️ 检测到旧版.doc格式文件</h3>
+                <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+                    网页版工具无法直接修改旧版.doc格式的Word文件。<br>
+                    请按以下步骤转换：
+                </p>
+                <ol style="color: #444; line-height: 2; margin-bottom: 20px; padding-left: 20px;">
+                    <li>用Word或WPS打开您的.doc文件</li>
+                    <li>点击"文件" → "另存为"</li>
+                    <li>在保存类型中选择"Word文档 (*.docx)"</li>
+                    <li>保存后，在网页版中选择新保存的.docx文件</li>
+                </ol>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button onclick="this.closest('div').parentElement.parentElement.remove()" style="padding: 8px 20px; background: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer;">我知道了</button>
+                </div>
+            `;
+            
+            dialog.appendChild(content);
+            document.body.appendChild(dialog);
+            
+            dialog.addEventListener('click', (e) => {
+                if (e.target === dialog) dialog.remove();
+            });
+        }
+
+        // 格式化日期
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return year + '年' + month + '月' + day + '日';
+        }
+
+        // 检查导入是否就绪
+        function checkImportReady() {
+            const excelPath = document.getElementById('excelPath').value;
+            const wordPath = document.getElementById('wordPath').value;
+            const isFolder = document.querySelector('input[name="wordSource"]:checked').value === 'folder';
+            const ready = excelPath && (wordPath || (isFolder && wordFolderFiles.length > 0));
+            document.getElementById('importBtn').disabled = !ready;
+        }
+
+        // 处理值（与Python程序一致）
+        function processValue(field, value) {
+            if (value === undefined || value === null || value === '') return '';
+            let result = String(value);
+
+            // 检验地点去除_永嘉路
+            if (field === '检验地点' && result.includes('_永嘉路')) {
+                result = result.replace('_永嘉路', '');
+            }
+
+            // 检测日期格式化为"YYYY年MM月DD日"
+            if (field === '检测日期') {
+                if (value instanceof Date) {
+                    result = formatDate(value);
+                } else if (typeof value === 'number') {
+                    const date = new Date((value - 25569) * 86400 * 1000);
+                    result = formatDate(date);
+                } else if (typeof value === 'string') {
+                    const parsed = new Date(value);
+                    if (!isNaN(parsed.getTime())) result = formatDate(parsed);
+                }
+            }
+
+            return result;
+        }
+
+        // 读取Word模板文件（docx）
+        async function readWordTemplate(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const zip = await JSZip.loadAsync(arrayBuffer);
+            const docXml = await zip.file('word/document.xml').async('string');
+            return { zip, docXml };
+        }
+
+        // 解析XML字符串
+        function parseXmlString(xmlString) {
+            const parser = new DOMParser();
+            return parser.parseFromString(xmlString, 'text/xml');
+        }
+
+        // 将XML文档序列化回字符串
+        function serializeXmlString(xmlDoc) {
+            const serializer = new XMLSerializer();
+            return serializer.serializeToString(xmlDoc);
+        }
+
+        // 填写Word模板（模拟Python程序逻辑）
+        async function fillWordTemplate(templateFile, record, outputFileName) {
+            const { zip, docXml } = await readWordTemplate(templateFile);
+            
+            // 解析XML
+            const xmlDoc = parseXmlString(docXml);
+            
+            // 获取所有段落
+            const paragraphs = xmlDoc.getElementsByTagName('w:p');
+            
+            // 遍历字段映射
+            for (const [excelField, wordField] of Object.entries(FIELD_MAPPING)) {
+                let value = record[excelField] || record[excelField.trim()] || '';
+                const processedValue = processValue(excelField, value);
+                
+                // 查找包含字段名的段落
+                let found = false;
+                for (let i = 0; i < paragraphs.length; i++) {
+                    const paraText = getParagraphText(paragraphs[i]);
+                    
+                    if (paraText.includes(wordField) || paraText.includes(wordField.trim())) {
+                        // 在下一个段落中填入值
+                        if (i + 1 < paragraphs.length) {
+                            setParagraphText(paragraphs[i + 1], processedValue);
+                            
+                            // 如果是检测日期，设置右对齐
+                            if (excelField === '检测日期') {
+                                setParagraphAlignment(paragraphs[i + 1], 'end');
+                            }
+                        }
+                        found = true;
+                        break;
+                    }
+                }
+                
+                if (!found) {
+                    // 尝试更广泛的匹配
+                    for (let i = 0; i < paragraphs.length; i++) {
+                        const paraText = getParagraphText(paragraphs[i]);
+                        
+                        if (paraText.includes(wordField) || paraText.includes(wordField.trim())) {
+                            if (i + 1 < paragraphs.length) {
+                                setParagraphText(paragraphs[i + 1], processedValue);
+                                
+                                if (excelField === '检测日期') {
+                                    setParagraphAlignment(paragraphs[i + 1], 'end');
+                                }
+                            }
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // 序列化修改后的XML
+            const newDocXml = serializeXmlString(xmlDoc);
+            
+            // 更新zip中的document.xml
+            zip.file('word/document.xml', newDocXml);
+            
+            // 生成新的docx文件
+            const blob = await zip.generateAsync({ type: 'blob' });
+            
+            return new File([blob], outputFileName, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        }
+
+        // 获取段落文本
+        function getParagraphText(paraElement) {
+            const runs = paraElement.getElementsByTagName('w:r');
+            let text = '';
+            for (let i = 0; i < runs.length; i++) {
+                const texts = runs[i].getElementsByTagName('w:t');
+                for (let j = 0; j < texts.length; j++) {
+                    text += texts[j].textContent;
+                }
+            }
+            return text;
+        }
+
+        // 设置段落文本
+        function setParagraphText(paraElement, newText) {
+            // 清除段落中所有现有run
+            const allRuns = paraElement.getElementsByTagName('w:r');
+            while (allRuns.length > 0) {
+                paraElement.removeChild(allRuns[0]);
+            }
+            
+            // 创建一个新的run包含完整的新文本
+            const newT = paraElement.ownerDocument.createElement('w:t');
+            newT.textContent = newText;
+            
+            const newR = paraElement.ownerDocument.createElement('w:r');
+            newR.appendChild(newT);
+            
+            paraElement.appendChild(newR);
+        }
+
+        // 设置段落对齐方式
+        function setParagraphAlignment(paraElement, alignment) {
+            // 查找或创建段落属性
+            let pPr = paraElement.getElementsByTagName('w:pPr')[0];
+            if (!pPr) {
+                pPr = paraElement.ownerDocument.createElement('w:pPr');
+                paraElement.insertBefore(pPr, paraElement.firstChild);
+            }
+            
+            // 查找或创建对齐元素
+            let jc = pPr.getElementsByTagName('w:jc')[0];
+            if (!jc) {
+                jc = paraElement.ownerDocument.createElement('w:jc');
+                pPr.appendChild(jc);
+            }
+            
+            // 设置对齐值
+            jc.setAttribute('w:val', alignment);
+        }
+
+        // 创建Word文档（与Python程序逻辑一致）
+        function createWordDocument(record, templateName) {
+            if (!Document || !Paragraph || !TextRun) {
+                throw new Error('docx库未正确初始化');
+            }
+
+            // 按照Python程序的字段映射顺序创建文档
+            // 每个字段名后面跟字段值，模拟Word模板的段落结构
+            const children = [];
+
+            // 添加标题
+            children.push(
+                new Paragraph({
+                    children: [
+                        new TextRun({ text: '计量证书原始记录', bold: true, size: 36, font: '黑体' })
+                    ],
+                    alignment: AlignmentType ? AlignmentType.CENTER : 'center',
+                    spacing: { after: 400 }
+                })
+            );
+
+            // 按照字段映射添加内容
+            Object.keys(FIELD_MAPPING).forEach(excelField => {
+                const wordField = FIELD_MAPPING[excelField];
+                const value = record[excelField] || record[excelField.trim()] || '';
+                const processedValue = processValue(excelField, value);
+
+                // 添加字段名段落
+                children.push(
+                    new Paragraph({
+                        children: [
+                            new TextRun({ text: wordField, bold: true, size: 24, font: '宋体' })
+                        ],
+                        spacing: { after: 120 }
+                    })
+                );
+
+                // 添加字段值段落（模拟Python程序中的下一个段落）
+                const isDateField = excelField === '检测日期';
+                children.push(
+                    new Paragraph({
+                        children: [
+                            new TextRun({ 
+                                text: processedValue, 
+                                size: 24, 
+                                font: '宋体',
+                                alignment: isDateField ? 'right' : 'left'
+                            })
+                        ],
+                        spacing: { after: 200 }
+                    })
+                );
+            });
+
+            return new Document({ 
+                sections: [{ 
+                    properties: {}, 
+                    children: children 
+                }] 
+            });
+        }
+
+        // 开始导入
+        async function startImport() {
+            copiedQisDirs.clear();
+            const startRow = parseInt(document.getElementById('startRow').value) || 1;
+            const endRow = parseInt(document.getElementById('endRow').value) || excelData.length;
+
+            if (startRow < 1 || startRow > excelData.length) {
+                showMessage('message1', '开始行无效', 'error');
+                return;
+            }
+            if (endRow < startRow || endRow > excelData.length) {
+                showMessage('message1', '结束行无效', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('importBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressLabel = document.getElementById('progressLabel');
+
+            btn.disabled = true;
+            progressContainer.style.display = 'block';
+            addLog('logContainer', '开始生成Word文档，共 ' + (endRow - startRow + 1) + ' 条记录');
+
+            const zip = new JSZip();
+            const recordsToProcess = endRow - startRow + 1;
+
+            try {
+                for (let i = startRow - 1; i < endRow; i++) {
+                    const progress = Math.round(((i - startRow + 2) / recordsToProcess) * 100);
+                    progressFill.style.width = progress + '%';
+                    progressLabel.textContent = '处理进度: ' + (i - startRow + 2) + '/' + recordsToProcess + ' (' + progress + '%)';
+                    addLog('logContainer', '处理第 ' + (i + 1) + ' 条记录');
+
+                    const record = excelData[i];
+                    
+                    // 获取Word模板文件
+                    let templateFile = null;
+                    let templateName = '原始记录';
+                    
+                    if (wordFile) {
+                        templateFile = wordFile;
+                        templateName = wordFile.name.split('.')[0];
+                    } else if (wordFolderFiles.length > 0) {
+                        // 根据样品名称匹配Word文件
+                        const sampleName = record['样品名称'] || '';
+                        const matchedFile = findBestTemplate(sampleName, wordFolderFiles);
+                        if (matchedFile) {
+                            templateFile = matchedFile;
+                            templateName = matchedFile.name.split('.')[0];
+                        } else {
+                            templateFile = wordFolderFiles[0];
+                        }
+                    }
+
+                    if (!templateFile) {
+                        throw new Error('未找到Word模板文件');
+                    }
+
+                    let sampleName = record['样品名称'] || record['样品名称'.trim()] || '记录' + (i + 1);
+                    sampleName = String(sampleName).replace(/[<>:"\/\\|?*]/g, '').trim() || '记录' + (i + 1);
+                    const serialNum = String(i + 1).padStart(2, '0');
+                    const fileName = serialNum + '_' + sampleName + '_' + templateName + '.docx';
+
+                    // 填写Word模板
+                    const outputFile = await fillWordTemplate(templateFile, record, fileName);
+                    zip.file(fileName, outputFile);
+                    addLog('logContainer', '生成文件：' + fileName);
+                    
+                    // 如果勾选了复制QIS内页，且使用的是文件夹模式
+                    const copyQIS = document.getElementById('copyQIS').checked;
+                    if (copyQIS && wordFolderFiles.length > 0) {
+                        copyQisInnerPages(templateFile, zip);
+                    }
+                    
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                }
+
+                progressFill.style.width = '100%';
+                progressLabel.textContent = '处理完成: ' + recordsToProcess + '/' + recordsToProcess + ' (100%)';
+                addLog('logContainer', '正在打包文件...');
+
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                saveAs(zipBlob, '批量导出_' + new Date().toISOString().slice(0, 10) + '.zip');
+
+                addLog('logContainer', '成功生成 ' + recordsToProcess + ' 个 Word 文档');
+                showMessage('message1', '数据导入成功！', 'success');
+            } catch (error) {
+                addLog('logContainer', '生成失败：' + error.message, 'error');
+                showMessage('message1', '生成失败：' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                progressContainer.style.display = 'none';
+                progressFill.style.width = '0%';
+            }
+        }
+
+        // 查找最佳匹配的Word模板
+        function findBestTemplate(sampleName, files) {
+            if (files.length === 0) return null;
+            if (files.length === 1) return files[0];
+
+            // 尝试匹配样品名称
+            for (const file of files) {
+                if (file.name.includes(sampleName)) {
+                    return file;
+                }
+            }
+
+            return files[0]; // 如果没有匹配，返回第一个
+        }
+
+        // 获取文件的目录路径
+        function getFileDirectory(file) {
+            if (file.webkitRelativePath) {
+                const parts = file.webkitRelativePath.split('/');
+                parts.pop();
+                return parts.join('/');
+            }
+            return '';
+        }
+
+        // 复制QIS内页文件（模拟Python程序逻辑）
+        function copyQisInnerPages(matchedFile, outputZip) {
+            const matchedDir = getFileDirectory(matchedFile);
+            
+            if (copiedQisDirs.has(matchedDir)) {
+                addLog('logContainer', '目录 ' + matchedDir + ' 已经复制过QIS内页，跳过');
+                return;
+            }
+            
+            let qisCount = 0;
+            wordFolderAllFiles.forEach(file => {
+                if (file.name.includes('QIS内页') && (file.name.endsWith('.doc') || file.name.endsWith('.docx'))) {
+                    const fileDir = getFileDirectory(file);
+                    if (fileDir === matchedDir) {
+                        outputZip.file(file.name, file);
+                        qisCount++;
+                        addLog('logContainer', '复制QIS内页文件: ' + file.name);
+                    }
+                }
+            });
+            
+            copiedQisDirs.add(matchedDir);
+            
+            if (qisCount > 0) {
+                addLog('logContainer', '从目录 ' + matchedDir + ' 复制 ' + qisCount + ' 个QIS内页文件');
+            }
+        }
+
+        // 提取序列号前缀
+        function extractSerialPrefix(filename) {
+            const nameWithoutExt = filename.split('.')[0];
+            const plusPos = nameWithoutExt.indexOf('+');
+            if (plusPos > 0) {
+                return nameWithoutExt.substring(0, plusPos).trim();
+            }
+            return nameWithoutExt.trim();
+        }
+
+        // 查找最佳模板（用于历年证书更新）
+        function findBestTemplateForUpdate(oldFilename, templates) {
+            if (templates.length === 0) return null;
+            if (templates.length === 1) return templates[0];
+
+            const oldBase = extractSerialPrefix(oldFilename);
+            let bestMatch = null;
+
+            templates.forEach(template => {
+                const templateBase = extractSerialPrefix(template.name);
+                if (oldBase === templateBase) {
+                    bestMatch = template;
+                }
+            });
+
+            return bestMatch || templates[0];
+        }
+
+        // 从文件名中提取日期（网页版）
+        function extractDateFromFilenameWeb(filename) {
+            const patterns = [
+                /(\d{4}[-./]\d{1,2}[-./]\d{1,2})/,
+                /(\d{8})/,
+            ];
+            for (const pattern of patterns) {
+                const match = filename.match(pattern);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        // 标准化日期（网页版）
+        function normalizeDateWeb(dateStr) {
+            if (!dateStr) return null;
+            dateStr = dateStr.replace(/\//g, '-').replace(/\./g, '-');
+            try {
+                const formats = [
+                    { regex: /^(\d{4})-(\d{1,2})-(\d{1,2})$/, parse: (m) => ({ y: +m[1], m: +m[2], d: +m[3] }) },
+                    { regex: /^(\d{4})(\d{2})(\d{2})$/, parse: (m) => ({ y: +m[1], m: +m[2], d: +m[3] }) },
+                ];
+                for (const fmt of formats) {
+                    const m = dateStr.match(fmt.regex);
+                    if (m) {
+                        const { y, m: mo, d } = fmt.parse(m);
+                        return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                    }
+                }
+            } catch (e) {}
+            return dateStr;
+        }
+
+        // 从旧Word文件中读取字段数据（网页版，支持.doc和.docx）
+        async function readWordTableDataFromFile(file) {
+            const targetFields = ['器具名称', '客户名称', '型号/规格', '联络信息', '出厂编号', '制造单位', '精度等级', '地点'];
+            const tableData = {};
+
+            try {
+                if (file.name.endsWith('.docx')) {
+                    // 处理 .docx 文件
+                    const { zip, docXml } = await readWordTemplate(file);
+                    const xmlDoc = parseXmlString(docXml);
+                    const paragraphs = xmlDoc.getElementsByTagName('w:p');
+                    extractFieldsFromParagraphs(paragraphs, targetFields, tableData, 'logContainer2');
+                } else if (file.name.endsWith('.doc')) {
+                    // 处理 .doc 文件
+                    const arrayBuffer = await file.arrayBuffer();
+                    const text = await extractTextFromDOC(new Uint8Array(arrayBuffer));
+                    extractFieldsFromPlainText(text, targetFields, tableData, 'logContainer2');
+                }
+            } catch (e) {
+                addLog('logContainer2', '读取Word数据失败: ' + e.message, 'error');
+                addLog('logContainer2', e.stack || '', 'error');
+            }
+
+            return tableData;
+        }
+
+        // 从段落中提取字段
+        function extractFieldsFromParagraphs(paragraphs, targetFields, tableData, logContainer) {
+            for (let i = 0; i < paragraphs.length; i++) {
+                const paraText = getParagraphText(paragraphs[i]);
+
+                for (const targetField of targetFields) {
+                    if (targetField in tableData) continue;
+
+                    if (paraText.includes(targetField)) {
+                        const colonPos = paraText.indexOf(':');
+                        if (colonPos !== -1 && colonPos < paraText.length - 1) {
+                            let value = paraText.substring(colonPos + 1).trim();
+                            if (value) {
+                                tableData[targetField] = value;
+                                addLog(logContainer, '读取到字段: ' + targetField + ' = ' + value);
+                                break;
+                            }
+                        }
+
+                        if (!(targetField in tableData) && i + 1 < paragraphs.length) {
+                            const nextText = getParagraphText(paragraphs[i + 1]);
+                            if (nextText && nextText !== targetField) {
+                                tableData[targetField] = nextText;
+                                addLog(logContainer, '读取到字段(下一段落): ' + targetField + ' = ' + nextText);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 从纯文本中提取字段
+        function extractFieldsFromPlainText(text, targetFields, tableData, logContainer) {
+            const lines = text.split(/\r?\n/).filter(line => line.trim());
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+
+                for (const targetField of targetFields) {
+                    if (targetField in tableData) continue;
+
+                    if (line.includes(targetField)) {
+                        const colonPos = line.indexOf(':');
+                        if (colonPos !== -1 && colonPos < line.length - 1) {
+                            let value = line.substring(colonPos + 1).trim();
+                            if (value) {
+                                tableData[targetField] = value;
+                                addLog(logContainer, '读取到字段: ' + targetField + ' = ' + value);
+                                break;
+                            }
+                        }
+
+                        if (!(targetField in tableData) && i + 1 < lines.length) {
+                            const nextLine = lines[i + 1].trim();
+                            if (nextLine && !nextLine.includes(targetField) && nextLine !== targetField) {
+                                tableData[targetField] = nextLine;
+                                addLog(logContainer, '读取到字段(下一行): ' + targetField + ' = ' + nextLine);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 解析 OLE2/CFBF 格式的 .doc 文件并提取文本
+        async function extractTextFromDOC(data) {
+            const OLE_SIGNATURE = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+
+            for (let i = 0; i < 8; i++) {
+                if (data[i] !== OLE_SIGNATURE[i]) {
+                    throw new Error('不是有效的OLE2文件');
+                }
+            }
+
+            const readUint16 = (offset) => data[offset] | (data[offset + 1] << 8);
+            const readUint32 = (offset) => (data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16) | (data[offset + 3] << 24)) >>> 0;
+            const readInt32 = (offset) => data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16) | (data[offset + 3] << 24);
+
+            const sectorSize = 1 << readUint16(0x1E);
+            const miniSectorCutoff = readUint32(0x38);
+            const fatSectorCount = readUint32(0x2C);
+            const difatSectorCount = readUint32(0x44);
+            const firstDirSector = readUint32(0x48);
+            const miniFatStart = readUint32(0x3C);
+            const miniFatSize = readUint32(0x40);
+            const miniStreamStart = readUint32(0x74);
+
+            const numFatEntries = (data.length - sectorSize) / sectorSize;
+            const sectorsPerFat = Math.floor(sectorSize / 4);
+            const difatEntriesPerSector = Math.floor(sectorSize / 4) - 1;
+
+            const difat = [];
+            for (let i = 0; i < 109 && i < fatSectorCount; i++) {
+                const sector = readUint32(0x4C + i * 4);
+                if (sector !== 0xFFFFFFFF) {
+                    difat.push(sector);
+                }
+            }
+
+            if (difatSectorCount > 0) {
+                let currentDifatSector = readUint32(0x44);
+                while (currentDifatSector !== 0xFFFFFFFF && currentDifatSector !== 0xFFFFFFFE) {
+                    const offset = (currentDifatSector + 1) * sectorSize;
+                    for (let i = 0; i < difatEntriesPerSector; i++) {
+                        const sector = readUint32(offset + i * 4);
+                        if (sector !== 0xFFFFFFFF && sector !== 0xFFFFFFFE) {
+                            difat.push(sector);
+                        }
+                    }
+                    currentDifatSector = readUint32(offset + sectorSize - 4);
+                }
+            }
+
+            const fat = [];
+            for (let i = 0; i < difat.length; i++) {
+                const offset = (difat[i] + 1) * sectorSize;
+                for (let j = 0; j < sectorsPerFat; j++) {
+                    fat.push(readUint32(offset + j * 4));
+                }
+            }
+
+            const readSectors = (startSector, size) => {
+                const result = [];
+                let current = startSector;
+                let remaining = size;
+                while (current !== 0xFFFFFFFE && current !== 0xFFFFFFFF && remaining > 0) {
+                    const offset = (current + 1) * sectorSize;
+                    const bytesToCopy = Math.min(sectorSize, remaining);
+                    for (let i = 0; i < bytesToCopy; i++) {
+                        result.push(data[offset + i]);
+                    }
+                    remaining -= bytesToCopy;
+                    current = fat[current];
+                }
+                return new Uint8Array(result);
+            };
+
+            const directoryEntries = [];
+            const dirSectorData = readSectors(firstDirSector, sectorSize * 2);
+            for (let i = 0; i < 2; i++) {
+                const offset = i * 128;
+                const nameLength = readUint16(offset + 0x40);
+                let name = '';
+                for (let j = 0; j < nameLength - 2; j += 2) {
+                    const charCode = dirSectorData[offset + 0x44 + j] | (dirSectorData[offset + 0x44 + j + 1] << 8);
+                    if (charCode) name += String.fromCharCode(charCode);
+                }
+                directoryEntries.push({
+                    name: name,
+                    type: dirSectorData[offset + 0x42],
+                    startSector: readUint32(offset + 0x74),
+                    size: readUint32(offset + 0x78),
+                    childId: readUint32(offset + 0x4C),
+                    leftId: readUint32(offset + 0x48),
+                    rightId: readUint32(offset + 0x44)
+                });
+            }
+
+            const wordDocEntry = directoryEntries.find(e => e.name === 'WordDocument');
+            if (!wordDocEntry) {
+                throw new Error('未找到WordDocument流');
+            }
+
+            let wordDocData;
+            if (wordDocEntry.size < miniSectorCutoff && miniStreamStart !== 0xFFFFFFFF) {
+                const miniFat = [];
+                let currentMiniSector = miniFatStart;
+                while (currentMiniSector !== 0xFFFFFFFE && currentMiniSector !== 0xFFFFFFFF) {
+                    const offset = (currentMiniSector + 1) * sectorSize;
+                    for (let i = 0; i < sectorsPerFat; i++) {
+                        miniFat.push(readUint32(offset + i * 4));
+                    }
+                    currentMiniSector = fat[currentMiniSector];
+                }
+
+                const miniStream = readSectors(miniStreamStart, wordDocEntry.size);
+                const miniSectorSize = 64;
+                const result = [];
+                let current = wordDocEntry.startSector;
+                let remaining = wordDocEntry.size;
+                while (current !== 0xFFFFFFFE && current !== 0xFFFFFFFF && remaining > 0) {
+                    const offset = current * miniSectorSize;
+                    const bytesToCopy = Math.min(miniSectorSize, remaining);
+                    for (let i = 0; i < bytesToCopy; i++) {
+                        result.push(miniStream[offset + i]);
+                    }
+                    remaining -= bytesToCopy;
+                    current = miniFat[current];
+                }
+                wordDocData = new Uint8Array(result);
+            } else {
+                wordDocData = readSectors(wordDocEntry.startSector, wordDocEntry.size);
+            }
+
+            const fibBase = readUint32(0x1C4);
+            const fibRgW = readUint32(0x1C8);
+            const fibRgLw = readUint32(0x1CC);
+
+            const fcMin = readUint32(0x1D0);
+            const ccpText = readUint32(0x1D4);
+
+            const fcPlcf = readUint32(0x1D8);
+            const lcbPlcf = readUint32(0x1DC);
+
+            const fcPlcFln = readUint32(0x1E0);
+            const lcbPlcFln = readUint32(0x1E4);
+
+            let textContent = '';
+
+            if (ccpText > 0 && fcMin !== 0xFFFFFFFF) {
+                try {
+                    textContent = extractTextFromWordStream(wordDocData, fcMin, ccpText);
+                } catch (e) {
+                    console.warn('提取主文本失败:', e);
+                }
+            }
+
+            if (textContent.length === 0) {
+                textContent = extractAllText(wordDocData);
+            }
+
+            return textContent;
+        }
+
+        function extractTextFromWordStream(data, fcStart, length) {
+            let text = '';
+            for (let i = fcStart; i < fcStart + length && i < data.length; i += 2) {
+                const charCode = data[i] | (data[i + 1] << 8);
+                if (charCode >= 0x20 && charCode < 0xFFFD) {
+                    text += String.fromCharCode(charCode);
+                } else if (charCode === 0x0D) {
+                    text += '\n';
+                }
+            }
+            return text.trim();
+        }
+
+        function extractAllText(data) {
+            let text = '';
+            for (let i = 0; i < data.length - 1; i += 2) {
+                const charCode = data[i] | (data[i + 1] << 8);
+                if (charCode >= 0x20 && charCode < 0xFFFD && charCode !== 0x0A) {
+                    text += String.fromCharCode(charCode);
+                } else if (charCode === 0x0D) {
+                    text += '\n';
+                }
+            }
+            return text.trim();
+        }
+
+        // 开始更新历年证书
+        async function startUpdate() {
+            const year = document.getElementById('year').value;
+            const month = document.getElementById('month').value.padStart(2, '0');
+            const day = document.getElementById('day').value.padStart(2, '0');
+            const selectedDate = year + '-' + month + '-' + day;
+
+            if (historyFolderFiles.length === 0) {
+                showMessage('message2', '请选择历年证书文件夹', 'error');
+                return;
+            }
+            if (templateFolderFiles.length === 0) {
+                showMessage('message2', '请选择最新模板文件夹', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('updateBtn');
+            const progressContainer = document.getElementById('progressContainer2');
+            const progressFill = document.getElementById('progressFill2');
+            const progressLabel = document.getElementById('progressLabel2');
+
+            btn.disabled = true;
+            progressContainer.style.display = 'block';
+            addLog('logContainer2', '开始执行历年证书改最新操作');
+            addLog('logContainer2', '选择日期: ' + selectedDate);
+
+            try {
+                const outputZip = new JSZip();
+                let serialNum = 0;
+                let excelCount = 0;
+                let wordCount = 0;
+
+                // 处理Excel文件
+                const excelFiles = historyFolderFiles.filter(f =>
+                    f.name.includes('计量证书导入格式') && (f.name.endsWith('.xls') || f.name.endsWith('.xlsx'))
+                );
+
+                for (const file of excelFiles) {
+                    progressFill.style.width = '30%';
+                    progressLabel.textContent = '处理Excel：' + file.name;
+                    addLog('logContainer2', '处理Excel文件: ' + file.name);
+
+                    const reader = new FileReader();
+                    const data = await new Promise((resolve, reject) => {
+                        reader.onload = (e) => resolve(new Uint8Array(e.target.result));
+                        reader.onerror = reject;
+                        reader.readAsArrayBuffer(file);
+                    });
+
+                    const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                    if (jsonData.length > 0 && jsonData[0].hasOwnProperty('检测日期')) {
+                        jsonData.forEach(row => row['检测日期'] = selectedDate);
+                        const updatedSheet = XLSX.utils.json_to_sheet(jsonData);
+                        workbook.Sheets[workbook.SheetNames[0]] = updatedSheet;
+
+                        const updatedData = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+                        const blob = new Blob([updatedData], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                        outputZip.file(file.name, blob);
+                        excelCount++;
+                        addLog('logContainer2', 'Excel日期已更新为: ' + selectedDate);
+                    }
+                }
+
+                // 处理Word文件
+                const wordFiles = historyFolderFiles.filter(f =>
+                    f.name.includes('原始记录') && (f.name.endsWith('.doc') || f.name.endsWith('.docx'))
+                );
+
+                progressFill.style.width = '60%';
+                addLog('logContainer2', '找到 ' + wordFiles.length + ' 个Word文件需要处理');
+
+                for (let i = 0; i < wordFiles.length; i++) {
+                    const progress = 60 + Math.round((i / wordFiles.length) * 35);
+                    progressFill.style.width = progress + '%';
+                    progressLabel.textContent = '处理进度: ' + (i + 1) + '/' + wordFiles.length + ' (' + progress + '%)';
+                    addLog('logContainer2', '处理Word文件: ' + wordFiles[i].name);
+
+                    const templateMatch = findBestTemplateForUpdate(wordFiles[i].name, templateFolderFiles);
+                    if (!templateMatch) {
+                        addLog('logContainer2', '未找到匹配的模板: ' + wordFiles[i].name, 'warning');
+                        continue;
+                    }
+
+                    // 从旧文件名提取日期，与模板文件名提取日期对比
+                    const oldDate = extractDateFromFilenameWeb(wordFiles[i].name);
+                    const newDate = extractDateFromFilenameWeb(templateMatch.name);
+                    const oldDateNorm = normalizeDateWeb(oldDate);
+                    const newDateNorm = normalizeDateWeb(newDate);
+
+                    addLog('logContainer2', '旧文件日期: ' + oldDateNorm + ', 模板文件日期: ' + newDateNorm);
+
+                    if (oldDateNorm && newDateNorm && oldDateNorm === newDateNorm) {
+                        addLog('logContainer2', '日期一致，跳过: ' + wordFiles[i].name);
+                        continue;
+                    }
+
+                    // 从旧Word文件中读取字段数据
+                    addLog('logContainer2', '开始读取旧文件数据: ' + wordFiles[i].name);
+                    const tableData = await readWordTableDataFromFile(wordFiles[i]);
+                    if (!tableData || Object.keys(tableData).length === 0) {
+                        addLog('logContainer2', '未读取到数据: ' + wordFiles[i].name, 'warning');
+                        continue;
+                    }
+
+                    // 生成输出文件名
+                    serialNum++;
+                    const templateExt = templateMatch.name.endsWith('.docx') ? '.docx' : '.doc';
+                    const templateBaseName = templateMatch.name.replace(/\.(docx|doc)$/, '');
+                    const deviceName = tableData['器具名称'] || '未知器具';
+                    const deviceNameClean = deviceName.replace(/[<>:"\/\\|?*]/g, '').trim() || '未知器具';
+                    const outputFilename = serialNum + '_' + deviceNameClean + '_' + templateBaseName + templateExt;
+
+                    addLog('logContainer2', '复制模板: ' + templateMatch.name + ' -> ' + outputFilename);
+
+                    // 读取模板文件并填充数据
+                    try {
+                        const { zip: tplZip, docXml: tplDocXml } = await readWordTemplate(templateMatch);
+                        const xmlDoc = parseXmlString(tplDocXml);
+                        const paragraphs = xmlDoc.getElementsByTagName('w:p');
+
+                        for (const [fieldName, fieldValue] of Object.entries(tableData)) {
+                            let found = false;
+                            for (let p = 0; p < paragraphs.length; p++) {
+                                const paraText = getParagraphText(paragraphs[p]);
+                                if (paraText.includes(fieldName) || paraText.includes(fieldName.trim())) {
+                                    if (p + 1 < paragraphs.length) {
+                                        setParagraphText(paragraphs[p + 1], fieldValue);
+                                    }
+                                    found = true;
+                                    addLog('logContainer2', '写入字段: ' + fieldName + ' = ' + fieldValue);
+                                    break;
+                                }
+                            }
+                            if (!found) {
+                                addLog('logContainer2', '未找到字段: ' + fieldName, 'warning');
+                            }
+                        }
+
+                        const newDocXml = serializeXmlString(xmlDoc);
+                        tplZip.file('word/document.xml', newDocXml);
+                        const blob = await tplZip.generateAsync({ type: 'blob' });
+                        outputZip.file(outputFilename, blob);
+                        wordCount++;
+
+                        addLog('logContainer2', 'Word文件已更新: ' + outputFilename);
+                    } catch (e) {
+                        addLog('logContainer2', '处理模板失败: ' + e.message, 'error');
+                    }
+                }
+
+                // 打包下载所有文件
+                const fileCount = Object.keys(outputZip.files).length;
+                if (fileCount > 0) {
+                    progressFill.style.width = '98%';
+                    addLog('logContainer2', '正在打包文件...');
+                    const zipBlob = await outputZip.generateAsync({ type: 'blob' });
+                    saveAs(zipBlob, '历年证书改最新_' + new Date().toISOString().slice(0, 10) + '.zip');
+                    addLog('logContainer2', '已导出 ' + excelCount + ' 个Excel文件，' + wordCount + ' 个Word文件');
+                } else {
+                    addLog('logContainer2', '没有文件需要导出');
+                }
+
+                progressFill.style.width = '100%';
+                progressLabel.textContent = '处理完成: ' + wordFiles.length + '/' + wordFiles.length + ' (100%)';
+                addLog('logContainer2', '历年证书改最新成功！');
+                showMessage('message2', '历年证书改最新成功！', 'success');
+            } catch (error) {
+                addLog('logContainer2', '处理失败：' + error.message, 'error');
+                showMessage('message2', '处理失败：' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                progressContainer.style.display = 'none';
+                progressFill.style.width = '0%';
+            }
+        }
+
+        // 显示消息
+        function showMessage(id, message, type) {
+            const el = document.getElementById(id);
+            el.textContent = message;
+            el.className = 'message ' + type;
+            setTimeout(() => { el.className = 'message'; }, 5000);
+        }
+
+        // 添加日志
+        function addLog(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            const line = document.createElement('div');
+            line.className = 'log-line' + (type ? ' ' + type : '');
+            const timestamp = new Date().toLocaleTimeString();
+            line.textContent = '[' + timestamp + '] ' + message;
+            container.appendChild(line);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
